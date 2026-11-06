@@ -640,7 +640,11 @@ export function DeliveriesPage() {
                 ))}
               </div>
             </div>
-            <DialogFooter>
+            <DialogFooter className="flex items-center justify-between sm:justify-between w-full">
+              <Button variant="outline" size="sm" onClick={() => window.print()} className="gap-1.5">
+                <Printer className="size-4" />
+                Print Delivery Challan
+              </Button>
               <Button onClick={() => setDetailsModal(null)}>Close</Button>
             </DialogFooter>
           </DialogContent>

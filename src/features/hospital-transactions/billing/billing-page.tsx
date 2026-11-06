@@ -3,7 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import {
   CheckCircle2,
   Clock,
+  Eye,
   FileCheck,
+  Printer,
   Receipt,
   RefreshCw,
   Search,
@@ -16,6 +18,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   Table,
   TableBody,
   TableCell,
@@ -23,9 +33,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import type { BillingRecord } from "@/api/mock/hospital-transactions";
 
 export function BillingPage() {
   const [search, setSearch] = useState("");
+  const [selectedBill, setSelectedBill] = useState<BillingRecord | null>(null);
   const billingQuery = useQuery({ queryKey: ["billing-records"], queryFn: getBillingRecords });
 
   if (!hasPermission("hospital-transactions", "view") && !hasPermission("tally", "view")) {
@@ -88,6 +100,7 @@ export function BillingPage() {
                   <TableHead className="text-right">Estimate</TableHead>
                   <TableHead>Tally Voucher</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -143,6 +156,17 @@ export function BillingPage() {
                           {bill.status === "synced-to-tally" ? "Synced in Tally" : "Queued Sync"}
                         </Badge>
                       </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2 text-xs"
+                          onClick={() => setSelectedBill(bill)}
+                        >
+                          <Eye className="size-3.5 mr-1" />
+                          View
+                        </Button>
+                      </TableCell>
                     </TableRow>
                   ))}
                 {(billingQuery.data ?? []).length === 0 && (
@@ -157,6 +181,70 @@ export function BillingPage() {
           </div>
         )}
       </div>
+
+      {/* Bill View / Print Modal */}
+      {selectedBill && (
+        <Dialog open={!!selectedBill} onOpenChange={() => setSelectedBill(null)}>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Receipt className="size-5 text-primary" />
+                Surgical Invoice · {selectedBill.billNumber}
+              </DialogTitle>
+              <DialogDescription>
+                Billed against consumption confirmation {selectedBill.usageConfirmationNumber}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-3 py-2 text-sm">
+              <div className="rounded-lg bg-slate-50 dark:bg-slate-900/60 p-3 space-y-2 border">
+                <div className="flex justify-between">
+                  <span className="text-xs text-muted-foreground">Hospital:</span>
+                  <span className="font-semibold text-foreground">{selectedBill.hospitalName}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-xs text-muted-foreground">Tally Company:</span>
+                  <span className="font-medium text-foreground">{selectedBill.companyName}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-xs text-muted-foreground">Challan Ref:</span>
+                  <span className="font-mono text-foreground">{selectedBill.challanNumber}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-xs text-muted-foreground">Invoice Date:</span>
+                  <span className="font-mono text-foreground">{selectedBill.date}</span>
+                </div>
+                <div className="flex justify-between border-t pt-2">
+                  <span className="text-xs text-muted-foreground">Total Billed Estimate:</span>
+                  <span className="font-mono font-bold text-base text-foreground">
+                    ₹{selectedBill.totalAmountEstimate.toLocaleString("en-IN")}
+                  </span>
+                </div>
+              </div>
+
+              {selectedBill.tallyVoucherReference && (
+                <div className="rounded-md bg-emerald-50 dark:bg-emerald-950/40 p-2.5 border border-emerald-200 text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
+                  <span>Tally Daybook Voucher:</span>
+                  <span className="font-mono font-bold">{selectedBill.tallyVoucherReference}</span>
+                </div>
+              )}
+            </div>
+
+            <DialogFooter className="flex items-center justify-between sm:justify-between w-full">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => window.print()}
+                className="gap-1.5"
+              >
+                <Printer className="size-4" />
+                Print Invoice
+              </Button>
+              <Button onClick={() => setSelectedBill(null)}>Close</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
