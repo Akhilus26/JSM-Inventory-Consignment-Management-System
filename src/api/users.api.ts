@@ -1,0 +1,83 @@
+import { mockUsers, toAuthUser, type MockUser } from "./mock/auth";
+import { permissionsForRole, type ManagedUser } from "./mock/access";
+
+export interface CreateUserInput {
+  name: string;
+  email: string;
+  password: string;
+  roleName: string;
+  companyIds?: string[];
+  branchIds?: string[];
+}
+
+export interface UpdateUserInput {
+  name: string;
+  email: string;
+  roleName: string;
+  companyIds?: string[];
+  branchIds?: string[];
+}
+
+let nextUserId = 6;
+
+function toManagedUser(user: MockUser): ManagedUser {
+  return {
+    ...toAuthUser(user),
+    active: user.active,
+    companyIds: user.companyIds ?? [],
+    branchIds: user.branchIds ?? [],
+  };
+}
+
+export async function getUsers(): Promise<ManagedUser[]> {
+  return mockUsers.map(toManagedUser);
+}
+
+export async function createUser(input: CreateUserInput): Promise<ManagedUser> {
+  const email = input.email.trim().toLowerCase();
+  if (mockUsers.some((user) => user.email.toLowerCase() === email)) {
+    throw new Error("A staff account already uses this email address.");
+  }
+  const permissions = permissionsForRole(input.roleName);
+  if (permissions.length === 0) throw new Error("Choose an available role.");
+
+  const user: MockUser = {
+    id: `u-${String(nextUserId++).padStart(3, "0")}`,
+    name: input.name.trim(),
+    email,
+    password: input.password,
+    roleName: input.roleName,
+    permissions,
+    active: true,
+    companyIds: input.companyIds ?? [],
+    branchIds: input.branchIds ?? [],
+  };
+  mockUsers.push(user);
+  return toManagedUser(user);
+}
+
+export async function updateUser(id: string, input: UpdateUserInput): Promise<ManagedUser> {
+  const user = mockUsers.find((item) => item.id === id);
+  if (!user) throw new Error("This staff account could not be found.");
+  const email = input.email.trim().toLowerCase();
+  if (mockUsers.some((item) => item.id !== id && item.email.toLowerCase() === email)) {
+    throw new Error("A staff account already uses this email address.");
+  }
+  const permissions = permissionsForRole(input.roleName);
+  if (permissions.length === 0) throw new Error("Choose an available role.");
+
+  user.name = input.name.trim();
+  user.email = email;
+  user.roleName = input.roleName;
+  user.permissions = permissions;
+  if (input.companyIds) user.companyIds = input.companyIds;
+  if (input.branchIds) user.branchIds = input.branchIds;
+  return toManagedUser(user);
+}
+
+export async function setUserActive(id: string, active: boolean): Promise<ManagedUser> {
+  const user = mockUsers.find((item) => item.id === id);
+  if (!user) throw new Error("This staff account could not be found.");
+  user.active = active;
+  return toManagedUser(user);
+}

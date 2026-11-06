@@ -1,0 +1,163 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * JSM design system.
+ *
+ * Brand palette (from the JSM website reference):
+ *   Primary Blue #0878D1 · Bright Blue #168FE5 · Cyan #00AEEF
+ *   Dark Navy #071943 · Light Background #F4F8FC · Border #E3EAF2
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utilities
+ * (e.g. --color-primary -> bg-primary, text-primary). Actual values live in
+ * :root (light) and .dark below, all in oklch.
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+
+  /* Extra JSM brand tones, usable as bg-brand-bright, text-brand-cyan, etc. */
+  --color-brand-bright: var(--brand-bright);
+  --color-brand-cyan: var(--brand-cyan);
+  --color-brand-navy: var(--brand-navy);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  /* Surfaces */
+  --background: oklch(0.977 0.007 247.9); /* #F4F8FC */
+  --foreground: oklch(0.229 0.083 263.5); /* #071943 dark navy */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.229 0.083 263.5);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.229 0.083 263.5);
+
+  /* Brand */
+  --primary: oklch(0.566 0.162 251); /* #0878D1 */
+  --primary-foreground: oklch(1 0 0);
+  --brand-bright: oklch(0.633 0.161 247.3); /* #168FE5 hover */
+  --brand-cyan: oklch(0.708 0.149 234.4); /* #00AEEF accents */
+  --brand-navy: oklch(0.229 0.083 263.5); /* #071943 headings */
+
+  /* Neutrals */
+  --secondary: oklch(0.958 0.012 247);
+  --secondary-foreground: oklch(0.229 0.083 263.5);
+  --muted: oklch(0.958 0.012 247);
+  --muted-foreground: oklch(0.596 0.038 257.9); /* #718096 secondary text */
+  --accent: oklch(0.945 0.025 240); /* soft blue tint */
+  --accent-foreground: oklch(0.35 0.09 253);
+
+  /* States */
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --success: oklch(0.527 0.13 165);
+  --success-foreground: oklch(0.984 0.003 247.858);
+  --warning: oklch(0.682 0.148 76);
+  --warning-foreground: oklch(0.27 0.06 76);
+
+  /* Lines */
+  --border: oklch(0.934 0.013 251.6); /* #E3EAF2 */
+  --input: oklch(0.934 0.013 251.6);
+  --ring: oklch(0.566 0.162 251);
+}
+
+.dark {
+  /* Carefully designed navy-tinted dark theme, not an inversion */
+  --background: oklch(0.176 0.055 262);
+  --foreground: oklch(0.932 0.017 247.9);
+  --card: oklch(0.222 0.062 262);
+  --card-foreground: oklch(0.932 0.017 247.9);
+  --popover: oklch(0.222 0.062 262);
+  --popover-foreground: oklch(0.932 0.017 247.9);
+
+  --primary: oklch(0.702 0.142 244);
+  --primary-foreground: oklch(0.16 0.05 262);
+  --brand-bright: oklch(0.756 0.126 240);
+  --brand-cyan: oklch(0.778 0.126 233);
+  --brand-navy: oklch(0.932 0.017 247.9);
+
+  --secondary: oklch(0.27 0.055 262);
+  --secondary-foreground: oklch(0.932 0.017 247.9);
+  --muted: oklch(0.27 0.055 262);
+  --muted-foreground: oklch(0.71 0.033 253);
+  --accent: oklch(0.295 0.06 258);
+  --accent-foreground: oklch(0.932 0.017 247.9);
+
+  --destructive: oklch(0.65 0.19 27);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --success: oklch(0.68 0.13 165);
+  --success-foreground: oklch(0.16 0.05 262);
+  --warning: oklch(0.76 0.14 76);
+  --warning-foreground: oklch(0.16 0.05 262);
+
+  --border: oklch(0.315 0.05 262);
+  --input: oklch(0.315 0.05 262);
+  --ring: oklch(0.702 0.142 244);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+@utility brand-gradient {
+  background-image: linear-gradient(
+    135deg,
+    oklch(0.229 0.083 263.5),
+    oklch(0.566 0.162 251) 55%,
+    oklch(0.633 0.161 247.3)
+  );
+}
+
+@utility soft-shadow {
+  box-shadow:
+    0 1px 2px oklch(0.229 0.083 263.5 / 0.04),
+    0 8px 24px -12px oklch(0.229 0.083 263.5 / 0.12);
+}
