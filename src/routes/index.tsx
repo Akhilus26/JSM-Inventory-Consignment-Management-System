@@ -88,8 +88,8 @@ function LoginPage() {
         />
 
         <div className="relative">
-          <div className="inline-flex items-center rounded-2xl bg-white p-4 soft-shadow">
-            <JsmLogo className="h-14 w-auto" />
+          <div className="inline-flex items-center">
+            <JsmLogo className="h-16 w-auto" />
           </div>
           <p className="mt-4 text-sm font-medium tracking-wide text-white/80">
             Jai Sai Maruthi Surgicals
@@ -127,7 +127,7 @@ function LoginPage() {
       <div className="flex items-center justify-center bg-background px-4 py-12 sm:px-8">
         <div className="w-full max-w-md">
           <div className="mb-8 flex flex-col items-center text-center lg:hidden">
-            <div className="rounded-2xl bg-card p-3 soft-shadow">
+            <div className="inline-flex items-center">
               <JsmLogo className="h-12 w-auto" />
             </div>
           </div>
