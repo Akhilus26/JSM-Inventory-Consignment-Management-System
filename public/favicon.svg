@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="jsm-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0878D1" />
+      <stop offset="100%" stop-color="#071943" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity="0.25" />
+    </filter>
+  </defs>
+  
+  <!-- Rounded Square Background -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#jsm-gradient)" />
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#168FE5" stroke-width="1.5" stroke-opacity="0.4" />
+  
+  <!-- Medical / Surgical Cross with Smooth Rounded Corners -->
+  <g filter="url(#shadow)">
+    <!-- Vertical Bar -->
+    <rect x="26" y="14" width="12" height="36" rx="3.5" fill="#FFFFFF" />
+    <!-- Horizontal Bar -->
+    <rect x="14" y="26" width="36" height="12" rx="3.5" fill="#FFFFFF" />
+    
+    <!-- Central Cyan Accent Pulse Core -->
+    <circle cx="32" cy="32" r="4.5" fill="#00AEEF" />
+  </g>
+</svg>
+
