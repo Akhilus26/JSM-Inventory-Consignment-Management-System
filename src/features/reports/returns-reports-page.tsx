@@ -2,8 +2,8 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Building2, Download, Percent, Search, Undo2 } from "lucide-react";
 import { reportsApi, type ReturnAnalysisReportItem } from "@/api/reports.api";
-import { mockCompanies } from "@/api/mock/organisation";
-import { mockHospitals } from "@/api/mock/masters";
+import { getCompanies } from "@/api/organisation.api";
+import { getHospitals } from "@/api/masters.api";
 import { exportToCsv } from "@/lib/export-csv";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,8 @@ export function ReturnsReportsPage() {
         hospitalId: selectedHospital,
       }),
   });
+  const companiesQuery = useQuery({ queryKey: ["companies"], queryFn: () => getCompanies() });
+  const hospitalsQuery = useQuery({ queryKey: ["hospitals"], queryFn: () => getHospitals() });
 
   const filteredItems = React.useMemo(() => {
     return returnItems.filter((item) => {
@@ -177,7 +179,7 @@ export function ReturnsReportsPage() {
             onChange={(e) => setSelectedHospital(e.target.value)}
           >
             <option value="all">All Hospitals</option>
-            {mockHospitals.map((h) => (
+            {(hospitalsQuery.data ?? []).map((h) => (
               <option key={h.id} value={h.id}>
                 {h.name}
               </option>
@@ -191,7 +193,7 @@ export function ReturnsReportsPage() {
             onChange={(e) => setSelectedCompany(e.target.value)}
           >
             <option value="all">All Companies</option>
-            {mockCompanies.map((c) => (
+            {(companiesQuery.data ?? []).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>

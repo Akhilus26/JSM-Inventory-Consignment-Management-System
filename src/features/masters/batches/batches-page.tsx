@@ -14,8 +14,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { getBatches, getProducts, createBatch, updateBatch } from "@/api/masters.api";
-import { getStockLocations } from "@/api/organisation.api";
-import { mockCompanies } from "@/api/mock/organisation";
+import { getStockLocations, getCompanies } from "@/api/organisation.api";
 import type { Batch, StockStatus } from "@/types";
 import { hasPermission } from "@/lib/auth-store";
 import { Badge } from "@/components/ui/badge";
@@ -76,6 +75,10 @@ export function BatchesPage() {
     queryKey: ["stock-locations"],
     queryFn: () => getStockLocations(),
   });
+  const companiesQuery = useQuery({
+    queryKey: ["companies"],
+    queryFn: getCompanies,
+  });
 
   const form = useForm<BatchFormValues>({
     resolver: zodResolver(batchSchema),
@@ -108,7 +111,7 @@ export function BatchesPage() {
     mutationFn: async (values: BatchFormValues) => {
       const prod = productsQuery.data?.find((p) => p.id === values.productId);
       const loc = locationsQuery.data?.find((l) => l.id === values.stockLocationId);
-      const comp = mockCompanies.find((c) => c.id === loc?.companyId);
+      const comp = companiesQuery.data?.find((c) => c.id === loc?.companyId);
 
       if (editing) {
         return updateBatch(editing.id, {
@@ -129,9 +132,9 @@ export function BatchesPage() {
         expiryDate: values.expiryDate,
         quantity: values.quantity,
         stockLocationId: values.stockLocationId,
-        stockLocation: loc?.name ?? "Main Godown",
-        companyId: loc?.companyId ?? "comp-jsm",
-        companyName: comp?.name ?? "Jai Sai Maruthi Surgicals",
+        stockLocation: loc?.name ?? "",
+        companyId: loc?.companyId ?? "",
+        companyName: comp?.name ?? "",
         status: values.status,
       });
     },
@@ -317,7 +320,7 @@ export function BatchesPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Companies</SelectItem>
-                {mockCompanies.map((c) => (
+                {(companiesQuery.data ?? []).map((c) => (
                   <SelectItem key={c.id} value={c.id}>
                     {c.code}
                   </SelectItem>

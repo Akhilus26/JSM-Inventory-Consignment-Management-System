@@ -1,0 +1,154 @@
+{
+  "companies": [
+    {
+      "id": "comp-jsm",
+      "code": "JSM",
+      "name": "Jai Sai Maruthi Surgicals",
+      "tallyCompanyName": "Jai Sai Maruthi Surgicals (Tally)",
+      "gstin": "32AAAAJ1234A1Z5",
+      "address": "Medical College P.O., Thiruvananthapuram, Kerala 695011",
+      "active": true
+    },
+    {
+      "id": "comp-jss",
+      "code": "JSS",
+      "name": "Jaisom Surgical",
+      "tallyCompanyName": "Jaisom Surgical Pvt Ltd",
+      "gstin": "32AABCJ5678B1Z2",
+      "address": "Palarivattom, Ernakulam, Kerala 682025",
+      "active": true
+    },
+    {
+      "id": "comp-jsp",
+      "code": "JSP",
+      "name": "Jaisom Pharma",
+      "tallyCompanyName": "Jaisom Pharma Solutions",
+      "gstin": "29AABCJ9012C1Z8",
+      "address": "Rajajinagar, Bangalore, Karnataka 560010",
+      "active": true
+    }
+  ],
+  "branches": [
+    {
+      "id": "br-tvm-01",
+      "code": "TVM-01",
+      "name": "Trivandrum Central Hub",
+      "city": "Thiruvananthapuram",
+      "companyId": "comp-jsm",
+      "companyName": "Jai Sai Maruthi Surgicals",
+      "phone": "+91 471 2541098",
+      "email": "tvm.central@jsm.local",
+      "active": true
+    },
+    {
+      "id": "br-tvm-02",
+      "code": "TVM-02",
+      "name": "Trivandrum Secondary Transit",
+      "city": "Thiruvananthapuram",
+      "companyId": "comp-jsm",
+      "companyName": "Jai Sai Maruthi Surgicals",
+      "phone": "+91 471 2541099",
+      "email": "tvm.transit@jsm.local",
+      "active": true
+    },
+    {
+      "id": "br-ekm-01",
+      "code": "EKM-01",
+      "name": "Ernakulam Hub",
+      "city": "Ernakulam",
+      "companyId": "comp-jss",
+      "companyName": "Jaisom Surgical",
+      "phone": "+91 484 2809123",
+      "email": "ernakulam@jaisom.local",
+      "active": true
+    },
+    {
+      "id": "br-clt-01",
+      "code": "CLT-01",
+      "name": "Calicut Branch",
+      "city": "Calicut",
+      "companyId": "comp-jsp",
+      "companyName": "Jaisom Pharma",
+      "phone": "+91 495 2724455",
+      "email": "calicut@jaisom.local",
+      "active": true
+    }
+  ],
+  "stockLocations": [
+    {
+      "id": "loc-tvm-01",
+      "code": "WH-TVM-01",
+      "name": "Trivandrum Godown 1",
+      "companyId": "comp-jsm",
+      "companyName": "Jai Sai Maruthi Surgicals",
+      "branchId": "br-tvm-01",
+      "branchName": "Trivandrum Central Hub",
+      "type": "central-warehouse",
+      "address": "Godown Block A, Medical College P.O., Trivandrum",
+      "contactPerson": "Logistics Officer",
+      "active": true
+    },
+    {
+      "id": "loc-tvm-02",
+      "code": "WH-TVM-02",
+      "name": "Trivandrum Godown 2",
+      "companyId": "comp-jsm",
+      "companyName": "Jai Sai Maruthi Surgicals",
+      "branchId": "br-tvm-02",
+      "branchName": "Trivandrum Secondary Transit",
+      "type": "branch-godown",
+      "address": "Chacka Bypass, Trivandrum",
+      "contactPerson": "Transit Store Keeper",
+      "active": true
+    },
+    {
+      "id": "loc-ekm-01",
+      "code": "WH-EKM-01",
+      "name": "Ernakulam Godown 1",
+      "companyId": "comp-jss",
+      "companyName": "Jaisom Surgical",
+      "branchId": "br-ekm-01",
+      "branchName": "Ernakulam Hub",
+      "type": "branch-godown",
+      "address": "Palarivattom, Ernakulam",
+      "contactPerson": "Hub Store In-Charge",
+      "active": true
+    },
+    {
+      "id": "loc-clt-01",
+      "code": "WH-CLT-01",
+      "name": "Calicut Godown 1",
+      "companyId": "comp-jsp",
+      "companyName": "Jaisom Pharma",
+      "branchId": "br-clt-01",
+      "branchName": "Calicut Branch",
+      "type": "branch-godown",
+      "address": "Mavoor Road, Calicut",
+      "contactPerson": "Depot Store In-Charge",
+      "active": true
+    }
+  ],
+  "productCategories": [
+    {
+      "id": "cat-trauma",
+      "name": "Trauma",
+      "description": "Trauma orthopaedic implants, plates, screws, intramedullary nails and pins",
+      "itemCount": 240,
+      "active": true
+    },
+    {
+      "id": "cat-ttk",
+      "name": "TTK",
+      "description": "TTK Healthcare cardiac, valve and specialized vascular product line",
+      "itemCount": 85,
+      "active": true
+    },
+    {
+      "id": "cat-disposables",
+      "name": "S&A (Disposables)",
+      "description": "Surgical sutures, drapes, blades and consumable operation theatre disposables",
+      "itemCount": 512,
+      "active": true
+    }
+  ]
+}

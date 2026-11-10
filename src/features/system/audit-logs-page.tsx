@@ -11,7 +11,7 @@ import {
   User,
 } from "lucide-react";
 import { systemApi } from "@/api/system.api";
-import type { AuditLogEntry } from "@/api/mock/system";
+import type { AuditLogEntry } from "@/types";
 import { exportToCsv } from "@/lib/export-csv";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

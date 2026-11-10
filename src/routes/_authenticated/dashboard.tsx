@@ -98,7 +98,7 @@ function DashboardPage() {
     queryFn: () => getStockOverview(),
   });
 
-  const activeKeralaGodowns = useMemo(() => {
+  const activeGodowns = useMemo(() => {
     const locs = (stockLocations ?? []).filter(
       (loc) => loc.active && (loc.type === "central-warehouse" || loc.type === "branch-godown"),
     );
@@ -111,7 +111,7 @@ function DashboardPage() {
         id: loc.id,
         code: loc.code,
         name: loc.name,
-        branch: loc.branchName ?? loc.address ?? "Kerala Depot",
+        branch: loc.branchName ?? loc.address ?? "Stock Location",
         units,
       };
     });
@@ -276,24 +276,24 @@ function DashboardPage() {
         ) : null}
       </div>
 
-      {/* Kerala Godowns Operational Status */}
+      {/* Active Godowns Operational Status */}
       <Card className="soft-shadow">
         <CardHeader className="pb-3 flex flex-row items-center justify-between">
           <div>
             <CardTitle className="text-base flex items-center gap-2">
-              <Warehouse className="size-4 text-primary" /> Active Kerala Godown Operations
+              <Warehouse className="size-4 text-primary" /> Active Godown Operations
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Live capacity and physical implant inventory distribution across Kerala rollout locations
+              Live capacity and physical inventory distribution across active stock locations
             </p>
           </div>
           <Badge variant="outline" className="border-primary/30 bg-primary/5 text-primary text-xs">
-            Kerala Rollout Active
+            {activeGodowns.length} Active Godowns
           </Badge>
         </CardHeader>
         <CardContent className="pt-0">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {activeKeralaGodowns.map((godown) => (
+            {activeGodowns.map((godown) => (
               <div key={godown.id} className="rounded-xl border border-border p-3.5 bg-card">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold text-primary">{godown.code}</span>

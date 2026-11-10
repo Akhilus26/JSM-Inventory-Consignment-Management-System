@@ -1,10 +1,12 @@
+import type {
+  CompanySyncHealth,
+  TallyRecord,
+  TallySyncStatus,
+  TallySyncType,
+} from "@/types";
 import {
   mockCompanyHealth,
   mockTallyRecords,
-  type CompanySyncHealth,
-  type TallyRecord,
-  type TallySyncStatus,
-  type TallySyncType,
 } from "./mock/tally";
 
 class TallyApi {

@@ -18,10 +18,9 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { getTransfers, createTransfer, updateTransferStatus, getStockOverview } from "@/api/inventory.api";
-import type { StockTransfer } from "@/api/mock/inventory";
 import { getStockLocations } from "@/api/organisation.api";
-import { mockCompanies } from "@/api/mock/organisation";
 import { hasPermission, getAuthUser } from "@/lib/auth-store";
+import type { StockTransfer } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";

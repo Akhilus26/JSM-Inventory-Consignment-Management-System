@@ -13,7 +13,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { systemApi } from "@/api/system.api";
-import type { SystemSettings } from "@/api/mock/system";
+import type { SystemSettings } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

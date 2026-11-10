@@ -5,7 +5,11 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CirclePlus, Search, ShieldAlert, ShieldCheck, Trash2, UsersRound } from "lucide-react";
 import { createRole, deleteRole, getRoles, updateRole } from "@/api/roles.api";
-import { permissionActions, permissionModules, type AccessRole } from "@/api/mock/access";
+import {
+  permissionActions,
+  defaultPermissionModules as permissionModules,
+  type AccessRole,
+} from "@/types";
 import { getUsers } from "@/api/users.api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

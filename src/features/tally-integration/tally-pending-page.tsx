@@ -11,8 +11,8 @@ import {
   Server,
 } from "lucide-react";
 import { tallyApi } from "@/api/tally.api";
-import { mockCompanies } from "@/api/mock/organisation";
-import type { TallyRecord, TallySyncType } from "@/api/mock/tally";
+import { getCompanies } from "@/api/organisation.api";
+import type { TallyRecord, TallySyncType } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -45,6 +45,10 @@ export function TallyPendingPage() {
   const { data: records = [], isLoading } = useQuery({
     queryKey: ["tally-pending-records"],
     queryFn: () => tallyApi.getRecords({ status: "pending" }),
+  });
+  const companiesQuery = useQuery({
+    queryKey: ["companies"],
+    queryFn: getCompanies,
   });
 
   const syncSingleMutation = useMutation({
@@ -161,7 +165,7 @@ export function TallyPendingPage() {
             onChange={(e) => setSelectedCompany(e.target.value)}
           >
             <option value="all">All Companies</option>
-            {mockCompanies.map((c) => (
+            {(companiesQuery.data ?? []).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>

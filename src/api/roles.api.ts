@@ -1,5 +1,15 @@
+import type { AccessRole, PermissionAction, PermissionModule } from "@/types";
+import { defaultPermissionModules, permissionActions } from "@/types";
 import { mockUsers } from "./mock/auth";
-import { mockRoles, refreshMockUserPermissions, type AccessRole } from "./mock/access";
+import { mockRoles, refreshMockUserPermissions } from "./mock/access";
+
+export async function getPermissionModules(): Promise<readonly PermissionModule[]> {
+  return defaultPermissionModules;
+}
+
+export async function getPermissionActions(): Promise<readonly PermissionAction[]> {
+  return permissionActions;
+}
 
 export interface SaveRoleInput {
   name: string;

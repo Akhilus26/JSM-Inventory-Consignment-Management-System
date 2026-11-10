@@ -303,17 +303,17 @@ export function OrganisationHub() {
         </p>
       )}
 
-      {/* Kerala Rollout Scope Banner */}
+      {/* Organisation Hierarchy & Configuration Banner */}
       <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm text-foreground">
         <div className="flex items-start gap-3">
           <Warehouse className="mt-0.5 size-5 shrink-0 text-primary" />
           <div className="space-y-1">
-            <p className="font-semibold text-primary">Initial Rollout Scope — Kerala Operations Only</p>
+            <p className="font-semibold text-primary">Organisation Hierarchy &amp; Stock Locations</p>
             <p className="text-xs text-muted-foreground">
-              Physical inventory operations are active across 4 Kerala godowns: Trivandrum (Central Godown &amp; Surgical Transit Godown), Ernakulam Hub Godown, and Calicut Depot Godown. Bangalore and Hyderabad are excluded from initial rollout.
+              Manage your legal entities, regional branches, and physical warehouses or hospital consignment shelves.
             </p>
             <p className="text-xs text-muted-foreground/80">
-              Company-to-godown relationships are configurable below — companies, branches, and physical godowns are decoupled to support shared or dedicated consignment allocations.
+              Company-to-godown relationships are fully configurable — companies, branches, and physical godowns are decoupled to support flexible stock distribution.
             </p>
           </div>
         </div>
@@ -474,7 +474,7 @@ export function OrganisationHub() {
                               : "border-warning/30 bg-warning/10 text-warning"
                           }
                         >
-                          {loc.active ? "Active (Kerala)" : "Excluded from Rollout"}
+                          {loc.active ? "Active" : "Inactive"}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
@@ -609,7 +609,7 @@ export function OrganisationHub() {
                               : "border-warning/30 bg-warning/10 text-warning"
                           }
                         >
-                          {branch.active ? "Active (Kerala)" : "Excluded from Rollout"}
+                          {branch.active ? "Active" : "Inactive"}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
@@ -742,7 +742,7 @@ export function OrganisationHub() {
               <Label htmlFor="comp-name">Company Name</Label>
               <Input
                 id="comp-name"
-                placeholder="e.g. Jai Sai Maruthi Surgicals"
+                placeholder="e.g. Operating Company Name"
                 {...companyForm.register("name")}
               />
               {companyForm.formState.errors.name && (
@@ -821,7 +821,7 @@ export function OrganisationHub() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="br-city">City</Label>
-              <Input id="br-city" placeholder="e.g. Calicut" {...branchForm.register("city")} />
+              <Input id="br-city" placeholder="e.g. City Name" {...branchForm.register("city")} />
               {branchForm.formState.errors.city && (
                 <p className="text-xs text-destructive">
                   {branchForm.formState.errors.city.message}
@@ -892,7 +892,7 @@ export function OrganisationHub() {
               <Label htmlFor="loc-code">Location Code</Label>
               <Input
                 id="loc-code"
-                placeholder="e.g. WH-TVM-01 or CS-KIMS-01"
+                placeholder="e.g. WH-01 or CS-01"
                 {...locationForm.register("code")}
               />
               {locationForm.formState.errors.code && (
@@ -905,7 +905,7 @@ export function OrganisationHub() {
               <Label htmlFor="loc-name">Godown / Location Name</Label>
               <Input
                 id="loc-name"
-                placeholder="e.g. Main Godown (Central)"
+                placeholder="e.g. Central Warehouse"
                 {...locationForm.register("name")}
               />
               {locationForm.formState.errors.name && (

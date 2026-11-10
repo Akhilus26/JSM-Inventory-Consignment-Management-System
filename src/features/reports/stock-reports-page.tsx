@@ -12,7 +12,7 @@ import {
   Warehouse,
 } from "lucide-react";
 import { reportsApi, type StockReportItem } from "@/api/reports.api";
-import { mockCompanies, mockStockLocations } from "@/api/mock/organisation";
+import { getCompanies, getStockLocations } from "@/api/organisation.api";
 import { exportToCsv } from "@/lib/export-csv";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +40,8 @@ export function StockReportsPage() {
         godownId: selectedGodown,
       }),
   });
+  const companiesQuery = useQuery({ queryKey: ["companies"], queryFn: getCompanies });
+  const locationsQuery = useQuery({ queryKey: ["stock-locations"], queryFn: getStockLocations });
 
   const filteredItems = React.useMemo(() => {
     return stockItems.filter((item) => {
@@ -215,7 +217,7 @@ export function StockReportsPage() {
             onChange={(e) => setSelectedGodown(e.target.value)}
           >
             <option value="all">All Godowns</option>
-            {mockStockLocations.map((g) => (
+            {(locationsQuery.data ?? []).map((g) => (
               <option key={g.id} value={g.id}>
                 {g.name}
               </option>
@@ -229,7 +231,7 @@ export function StockReportsPage() {
             onChange={(e) => setSelectedCompany(e.target.value)}
           >
             <option value="all">All Companies</option>
-            {mockCompanies.map((c) => (
+            {(companiesQuery.data ?? []).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>

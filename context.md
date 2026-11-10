@@ -99,6 +99,13 @@ This project delivers a production-grade, enterprise-ready React 19 single-page 
 - 35 Vitest automated unit tests verifying complete route resolution and layout integrity.
 - Zero TypeScript warnings or compilation errors (`npx tsc --noEmit`).
 
+### 12. Zero Hardcoded Business Data & Strict API Service Layer Isolation
+- **100% Dynamic UI**: Every dropdown, company selector, godown picker, user assignment, filter, and dashboard metric is 100% API-driven via React Query (`useQuery`), with zero hardcoded business records anywhere in frontend UI components or routes.
+- **Zero Direct Mock Imports**: All UI components communicate strictly through typed methods in `src/api/*.api.ts`. No feature, component, or route imports from `src/api/mock/*`.
+- **Centralized Domain Types**: All domain interfaces and DTOs (`ManagedUser`, `AccessRole`, `ProductCategory`, `HospitalDeliveryChallan`, `StockTransfer`, `TallyRecord`, etc.) reside in `src/types/index.ts`, cleanly decoupled from mock implementations.
+- **Externalized Database Seeds**: Production business seed data is maintained strictly outside the frontend project in `database/seeds/jsm_initial_seed.json`. Frontend TypeScript files contain only generic, neutral mock adapters for development simulation prior to FastAPI connection.
+- **Drop-in Backend Readiness**: When the FastAPI REST API is connected, only the adapter functions in `src/api/*.api.ts` require HTTP endpoint routing; zero UI components or page files need to be modified.
+
 ---
 
 ## 3. High-Level Architecture & Modules Overview
@@ -519,6 +526,7 @@ When transitioning from the mock layer to the production FastAPI backend:
 
 | Date | Version / Milestone | Summary of Changes | Affected Modules / Files |
 | :--- | :--- | :--- | :--- |
+| **2026-11-10** | **Zero Hardcoded Business Data & 100% API-Driven UI** | Enforced universal Zero Hardcoded Business Data standard across all 35 routes. Centralized all domain interfaces in `src/types/index.ts`. Refactored all UI components to consume exclusively through `src/api/*.api.ts` React Query hooks, eliminating 100% of direct mock imports (`grep -rn "from [\"'].*mock" src/features/ src/components/ src/routes/` returns 0). Decoupled business seed records into external database fixture `database/seeds/jsm_initial_seed.json` outside the frontend project. Neutralized mock layer into generic, isolated adapters ready for drop-in FastAPI backend integration without touching UI components. | `src/types/index.ts`, `src/api/*`, `src/features/*`, `src/components/*`, `database/seeds/*`, `context.md` |
 | **2026-11-10** | **Dynamic Godown Location Queries** | Connected Dashboard and User Management screens directly to `getStockLocations()` and `getStockOverview()` React Query hooks, ensuring all godown cards, status badges, unit counts, and assignment selectors render dynamically from the database/API without hardcoded UI lists. | `src/routes/_authenticated/dashboard.tsx`, `src/components/access-management/users-page.tsx`, `src/api/mock/inventory.ts`, `context.md` |
 | **2026-11-10** | **Comprehensive Frontend Audit & Kerala Operations** | Implemented Phase 1 Kerala-only 4-godown rollout (`WH-TVM-01`, `WH-TVM-02`, `WH-EKM-01`, `WH-CLT-01`), BLR/HYD exclusion, Super Admin exclusive user & role provisioning, multi-company and product category scoping (`Trauma`, `TTK`, `S&A`), stock transfer approvals with mandatory rejection reason, DC mandatory Patient Name & MRN/GRN with barcode scanning simulation, multi-stage returns with godown receipt and sterile pack inspection, and operational dashboard widgets. | `src/api/*`, `src/features/*`, `src/components/*`, `src/routes/*`, `context.md` |
 | **2026-11-10** | **Cash Collection Module Removal** | Completely removed field cash collection module, routes (`/cash-collection`), forms, approval categories, and reports per business requirement that all financial transactions remain strictly in TallyPrime. | `src/routes/_authenticated/cash-collection.tsx`, `src/features/cash-collection/*`, `src/api/cash-collection.api.ts`, `src/components/layout/*`, `context.md` |

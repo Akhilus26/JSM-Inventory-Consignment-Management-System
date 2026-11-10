@@ -68,16 +68,21 @@ class ReportsApi {
   }): Promise<StockReportItem[]> {
     await new Promise((r) => setTimeout(r, 80));
 
+    const comp0 = mockCompanies[0] ?? { id: "comp-01", name: "Company 1" };
+    const comp1 = mockCompanies[1] ?? { id: "comp-02", name: "Company 2" };
+    const godown0 = mockStockLocations[0] ?? { id: "loc-01", name: "Godown 1" };
+    const godown1 = mockStockLocations[1] ?? { id: "loc-02", name: "Godown 2" };
+
     const items: StockReportItem[] = [
       {
         id: "sr-1",
-        productCode: "JSM-IMP-001",
+        productCode: "IMP-001",
         productName: "Tri-Lock Bone Preservation Stem #3",
         category: "Total Hip Arthroplasty (THA)",
-        companyName: "Jai Sai Maruthi Surgicals",
-        companyId: "comp-jsm",
-        godownName: "TVM - Main Godown",
-        godownId: "godown-tvm-main",
+        companyName: comp0.name,
+        companyId: comp0.id,
+        godownName: godown0.name,
+        godownId: godown0.id,
         onHand: 14,
         allocated: 2,
         available: 12,
@@ -87,13 +92,13 @@ class ReportsApi {
       },
       {
         id: "sr-2",
-        productCode: "JSM-IMP-002",
+        productCode: "IMP-002",
         productName: "Pinnacle Acetabular Cup 54mm",
         category: "Total Hip Arthroplasty (THA)",
-        companyName: "Jai Sai Maruthi Surgicals",
-        companyId: "comp-jsm",
-        godownName: "TVM - Consignment Hub",
-        godownId: "godown-tvm-consignment",
+        companyName: comp0.name,
+        companyId: comp0.id,
+        godownName: godown1.name,
+        godownId: godown1.id,
         onHand: 18,
         allocated: 4,
         available: 14,
@@ -103,13 +108,13 @@ class ReportsApi {
       },
       {
         id: "sr-3",
-        productCode: "JSM-TRM-001",
+        productCode: "TRM-001",
         productName: "Distal Radius Locking Plate 2.4mm",
         category: "Trauma & Extremities",
-        companyName: "Jaisom Surgical",
-        companyId: "comp-jss",
-        godownName: "Ernakulam - Central Hub",
-        godownId: "godown-ekm-central",
+        companyName: comp1.name,
+        companyId: comp1.id,
+        godownName: godown0.name,
+        godownId: godown0.id,
         onHand: 42,
         allocated: 6,
         available: 36,
@@ -119,13 +124,13 @@ class ReportsApi {
       },
       {
         id: "sr-4",
-        productCode: "JSM-TRM-002",
+        productCode: "TRM-002",
         productName: "Cannulated Cancellous Screw 6.5mm",
         category: "Trauma & Extremities",
-        companyName: "Jaisom Surgical",
-        companyId: "comp-jss",
-        godownName: "Ernakulam - Central Hub",
-        godownId: "godown-ekm-central",
+        companyName: comp1.name,
+        companyId: comp1.id,
+        godownName: godown0.name,
+        godownId: godown0.id,
         onHand: 120,
         allocated: 15,
         available: 105,
@@ -135,13 +140,13 @@ class ReportsApi {
       },
       {
         id: "sr-5",
-        productCode: "JSM-DSP-001",
+        productCode: "DSP-001",
         productName: "High Viscosity Bone Cement 40g (Sterile)",
         category: "Disposables & Biologics",
-        companyName: "Jai Sai Maruthi Surgicals",
-        companyId: "comp-jsm",
-        godownName: "TVM - Main Godown",
-        godownId: "godown-tvm-main",
+        companyName: comp0.name,
+        companyId: comp0.id,
+        godownName: godown0.name,
+        godownId: godown0.id,
         onHand: 35,
         allocated: 5,
         available: 30,
@@ -184,16 +189,21 @@ class ReportsApi {
   }): Promise<BatchExpiryReportItem[]> {
     await new Promise((r) => setTimeout(r, 80));
 
+    const comp0 = mockCompanies[0] ?? { id: "comp-01", name: "Company 1" };
+    const comp1 = mockCompanies[1] ?? { id: "comp-02", name: "Company 2" };
+    const godown0 = mockStockLocations[0] ?? { id: "loc-01", name: "Godown 1" };
+    const godown1 = mockStockLocations[1] ?? { id: "loc-02", name: "Godown 2" };
+
     const today = new Date("2026-11-06");
     const items: BatchExpiryReportItem[] = [
       {
         id: "ber-1",
         batchNumber: "B24-1102",
         productName: "Tri-Lock Bone Preservation Stem #3",
-        productCode: "JSM-IMP-001",
-        companyName: "Jai Sai Maruthi Surgicals",
-        companyId: "comp-jsm",
-        godownName: "TVM - Main Godown",
+        productCode: "IMP-001",
+        companyName: comp0.name,
+        companyId: comp0.id,
+        godownName: godown0.name,
         expiryDate: "2028-06-30",
         daysRemaining: 598,
         quantity: 14,
@@ -203,10 +213,10 @@ class ReportsApi {
         id: "ber-2",
         batchNumber: "B24-2201",
         productName: "Pinnacle Acetabular Cup 54mm",
-        productCode: "JSM-IMP-002",
-        companyName: "Jai Sai Maruthi Surgicals",
-        companyId: "comp-jsm",
-        godownName: "TVM - Consignment Hub",
+        productCode: "IMP-002",
+        companyName: comp0.name,
+        companyId: comp0.id,
+        godownName: godown1.name,
         expiryDate: "2027-11-30",
         daysRemaining: 389,
         quantity: 18,
@@ -216,10 +226,10 @@ class ReportsApi {
         id: "ber-3",
         batchNumber: "B23-0914",
         productName: "High Viscosity Bone Cement 40g (Sterile)",
-        productCode: "JSM-DSP-001",
-        companyName: "Jai Sai Maruthi Surgicals",
-        companyId: "comp-jsm",
-        godownName: "TVM - Main Godown",
+        productCode: "DSP-001",
+        companyName: comp0.name,
+        companyId: comp0.id,
+        godownName: godown0.name,
         expiryDate: "2026-11-28",
         daysRemaining: 22,
         quantity: 4,
@@ -229,10 +239,10 @@ class ReportsApi {
         id: "ber-4",
         batchNumber: "B23-0801",
         productName: "Suction Irrigation Set (Sterile)",
-        productCode: "JSM-DSP-002",
-        companyName: "Jaisom Surgical",
-        companyId: "comp-jss",
-        godownName: "Ernakulam - Central Hub",
+        productCode: "DSP-002",
+        companyName: comp1.name,
+        companyId: comp1.id,
+        godownName: godown0.name,
         expiryDate: "2026-10-31",
         daysRemaining: -6,
         quantity: 8,
@@ -266,14 +276,17 @@ class ReportsApi {
   }): Promise<DeliveryConsignmentReportItem[]> {
     await new Promise((r) => setTimeout(r, 80));
 
+    const comp0 = mockCompanies[0] ?? { id: "comp-01", name: "Company 1" };
+    const comp1 = mockCompanies[1] ?? { id: "comp-02", name: "Company 2" };
+
     const items: DeliveryConsignmentReportItem[] = [
       {
         id: "dcr-1",
-        hospitalName: "KIMSHEALTH Hospital",
+        hospitalName: "Hospital Facility A",
         hospitalId: "hosp-001",
-        companyName: "Jai Sai Maruthi Surgicals",
-        companyId: "comp-jsm",
-        doctorName: "Dr. Suresh Nair (Orthopaedic)",
+        companyName: comp0.name,
+        companyId: comp0.id,
+        doctorName: "Dr. Consultant 1 (Orthopaedic)",
         dispatchedQty: 48,
         consumedQty: 32,
         returnedQty: 10,
@@ -283,11 +296,11 @@ class ReportsApi {
       },
       {
         id: "dcr-2",
-        hospitalName: "Amrita Institute of Medical Sciences (AIMS)",
+        hospitalName: "Hospital Facility B",
         hospitalId: "hosp-002",
-        companyName: "Jaisom Surgical",
-        companyId: "comp-jss",
-        doctorName: "Dr. Rajesh Mohan (Joint Replacement)",
+        companyName: comp1.name,
+        companyId: comp1.id,
+        doctorName: "Dr. Consultant 2 (Joint Replacement)",
         dispatchedQty: 62,
         consumedQty: 45,
         returnedQty: 12,
@@ -297,11 +310,11 @@ class ReportsApi {
       },
       {
         id: "dcr-3",
-        hospitalName: "Regional Cancer Centre (RCC)",
+        hospitalName: "Hospital Facility C",
         hospitalId: "hosp-003",
-        companyName: "Jai Sai Maruthi Surgicals",
-        companyId: "comp-jsm",
-        doctorName: "Dr. Arun Kumar (Onco-Orthopaedic)",
+        companyName: comp0.name,
+        companyId: comp0.id,
+        doctorName: "Dr. Consultant 3 (Onco-Orthopaedic)",
         dispatchedQty: 25,
         consumedQty: 18,
         returnedQty: 5,
@@ -311,11 +324,11 @@ class ReportsApi {
       },
       {
         id: "dcr-4",
-        hospitalName: "SK Hospital",
+        hospitalName: "Hospital Facility D",
         hospitalId: "hosp-004",
-        companyName: "Jai Sai Maruthi Surgicals",
-        companyId: "comp-jsm",
-        doctorName: "Dr. Suresh Nair",
+        companyName: comp0.name,
+        companyId: comp0.id,
+        doctorName: "Dr. Consultant 1",
         dispatchedQty: 16,
         consumedQty: 10,
         returnedQty: 4,
@@ -342,13 +355,16 @@ class ReportsApi {
   }): Promise<ReturnAnalysisReportItem[]> {
     await new Promise((r) => setTimeout(r, 80));
 
+    const comp0 = mockCompanies[0] ?? { id: "comp-01", name: "Company 1" };
+    const comp1 = mockCompanies[1] ?? { id: "comp-02", name: "Company 2" };
+
     const items: ReturnAnalysisReportItem[] = [
       {
         id: "rar-1",
-        hospitalName: "KIMSHEALTH Hospital",
+        hospitalName: "Hospital Facility A",
         hospitalId: "hosp-001",
-        companyName: "Jai Sai Maruthi Surgicals",
-        companyId: "comp-jsm",
+        companyName: comp0.name,
+        companyId: comp0.id,
         totalDispatched: 48,
         totalReturned: 10,
         returnRate: 20.8,
@@ -358,10 +374,10 @@ class ReportsApi {
       },
       {
         id: "rar-2",
-        hospitalName: "Amrita Institute of Medical Sciences (AIMS)",
+        hospitalName: "Hospital Facility B",
         hospitalId: "hosp-002",
-        companyName: "Jaisom Surgical",
-        companyId: "comp-jss",
+        companyName: comp1.name,
+        companyId: comp1.id,
         totalDispatched: 62,
         totalReturned: 12,
         returnRate: 19.3,
@@ -371,10 +387,10 @@ class ReportsApi {
       },
       {
         id: "rar-3",
-        hospitalName: "Regional Cancer Centre (RCC)",
+        hospitalName: "Hospital Facility C",
         hospitalId: "hosp-003",
-        companyName: "Jai Sai Maruthi Surgicals",
-        companyId: "comp-jsm",
+        companyName: comp0.name,
+        companyId: comp0.id,
         totalDispatched: 25,
         totalReturned: 5,
         returnRate: 20.0,

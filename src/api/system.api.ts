@@ -1,8 +1,7 @@
+import type { AuditLogEntry, SystemSettings } from "@/types";
 import {
   mockAuditLogs,
   mockSystemSettings,
-  type AuditLogEntry,
-  type SystemSettings,
 } from "./mock/system";
 
 class SystemApi {

@@ -1,4 +1,5 @@
-import { mockApprovals, type ApprovalCategory, type ApprovalRequest } from "./mock/approvals";
+import type { ApprovalCategory, ApprovalRequest } from "@/types";
+import { mockApprovals } from "./mock/approvals";
 
 class ApprovalsApi {
   private approvals: ApprovalRequest[] = [...mockApprovals];

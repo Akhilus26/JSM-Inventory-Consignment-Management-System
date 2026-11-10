@@ -1,13 +1,16 @@
-import type { StockItem, StockMovement } from "@/types";
+import type {
+  StockItem,
+  StockMovement,
+  StockReceipt,
+  StockTransfer,
+  DamagedStockItem,
+} from "@/types";
 import {
   mockStockItems,
   mockReceipts,
   mockTransfers,
   mockDamagedStock,
   mockMovementsList,
-  type StockReceipt,
-  type StockTransfer,
-  type DamagedStockItem,
 } from "./mock/inventory";
 import { mockBatches } from "./mock/masters";
 

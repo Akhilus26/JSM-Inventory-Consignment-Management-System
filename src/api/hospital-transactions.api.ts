@@ -1,14 +1,16 @@
+import type {
+  HospitalRequisition,
+  HospitalDeliveryChallan,
+  HospitalReturn,
+  UsageConfirmationRecord,
+  BillingRecord,
+} from "@/types";
 import {
   mockRequisitions,
   mockDeliveries,
   mockReturns,
   mockUsageConfirmations,
   mockBillingRecords,
-  type HospitalRequisition,
-  type HospitalDeliveryChallan,
-  type HospitalReturn,
-  type UsageConfirmationRecord,
-  type BillingRecord,
 } from "./mock/hospital-transactions";
 import { mockMovementsList } from "./mock/inventory";
 

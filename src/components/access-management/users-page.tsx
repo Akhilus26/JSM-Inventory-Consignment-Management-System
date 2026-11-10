@@ -14,11 +14,10 @@ import {
   UserRoundX,
 } from "lucide-react";
 import { getUsers, createUser, setUserActive, updateUser } from "@/api/users.api";
-import type { ManagedUser } from "@/api/mock/access";
+import type { ManagedUser } from "@/types";
 import { getRoles } from "@/api/roles.api";
-import { productCategoryEntities } from "@/api/mock/access";
-import { getCompanies, getStockLocations } from "@/api/organisation.api";
-import { mockCompanies, mockBranches, mockStockLocations } from "@/api/mock/organisation";
+import { getProductCategories } from "@/api/masters.api";
+import { getCompanies, getBranches, getStockLocations } from "@/api/organisation.api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -83,9 +82,17 @@ export function UsersPage() {
   const usersQuery = useQuery({ queryKey: ["managed-users"], queryFn: getUsers });
   const rolesQuery = useQuery({ queryKey: ["access-roles"], queryFn: getRoles });
   const companiesQuery = useQuery({ queryKey: ["companies"], queryFn: getCompanies });
+  const branchesQuery = useQuery({ queryKey: ["branches"], queryFn: getBranches });
   const locationsQuery = useQuery({ queryKey: ["stock-locations"], queryFn: getStockLocations });
-  const companyList = companiesQuery.data ?? mockCompanies;
-  const stockLocationList = locationsQuery.data ?? mockStockLocations;
+  const productCategoriesQuery = useQuery({
+    queryKey: ["product-categories"],
+    queryFn: getProductCategories,
+  });
+
+  const companyList = companiesQuery.data ?? [];
+  const branchList = branchesQuery.data ?? [];
+  const stockLocationList = locationsQuery.data ?? [];
+  const productCategoryList = productCategoriesQuery.data ?? [];
 
   const form = useForm<UserFormValues>({
     resolver: zodResolver(userSchema),
@@ -94,10 +101,10 @@ export function UsersPage() {
       email: "",
       password: "",
       roleName: "",
-      companyIds: ["comp-jsm"],
-      branchIds: ["br-tvm-central"],
-      assignedProductCategories: ["Trauma"],
-      assignedGodownIds: ["loc-main-godown"],
+      companyIds: [],
+      branchIds: [],
+      assignedProductCategories: [],
+      assignedGodownIds: [],
     },
   });
 
@@ -108,18 +115,10 @@ export function UsersPage() {
       email: editing?.email ?? "",
       password: "",
       roleName: editing?.roleName ?? rolesQuery.data?.[0]?.name ?? "",
-      companyIds:
-        editing?.companyIds && editing.companyIds.length > 0 ? editing.companyIds : ["comp-jsm"],
-      branchIds:
-        editing?.branchIds && editing.branchIds.length > 0 ? editing.branchIds : ["br-tvm-central"],
-      assignedProductCategories:
-        editing?.assignedProductCategories && editing.assignedProductCategories.length > 0
-          ? editing.assignedProductCategories
-          : ["Trauma"],
-      assignedGodownIds:
-        editing?.assignedGodownIds && editing.assignedGodownIds.length > 0
-          ? editing.assignedGodownIds
-          : ["loc-main-godown"],
+      companyIds: editing?.companyIds ?? [],
+      branchIds: editing?.branchIds ?? [],
+      assignedProductCategories: editing?.assignedProductCategories ?? [],
+      assignedGodownIds: editing?.assignedGodownIds ?? [],
     });
   }, [editing, formOpen, form, rolesQuery.data]);
 
@@ -301,7 +300,7 @@ export function UsersPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Companies</SelectItem>
-                {mockCompanies.map((c) => (
+                {companyList.map((c) => (
                   <SelectItem key={c.id} value={c.id}>
                     {c.code} – {c.name}
                   </SelectItem>
@@ -327,8 +326,8 @@ export function UsersPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                {productCategoryEntities.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
+                {productCategoryList.map((c) => (
+                  <SelectItem key={c.id} value={c.label}>
                     {c.label}
                   </SelectItem>
                 ))}
@@ -353,7 +352,7 @@ export function UsersPage() {
                   <TableHead>Role</TableHead>
                   <TableHead>Tally Companies</TableHead>
                   <TableHead>Product Category Access</TableHead>
-                  <TableHead>Assigned Kerala Godowns</TableHead>
+                  <TableHead>Assigned Godowns</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -591,7 +590,7 @@ export function UsersPage() {
                 TallyPrime Companies Permitted
               </Label>
               <div className="mt-1.5 space-y-2">
-                {mockCompanies.map((company) => (
+                {companyList.map((company) => (
                   <label
                     key={company.id}
                     className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground"
@@ -617,7 +616,7 @@ export function UsersPage() {
                 Assigned Branches / Locations
               </Label>
               <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
-                {mockBranches.map((branch) => (
+                {branchList.map((branch) => (
                   <label
                     key={branch.id}
                     className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground"
@@ -643,7 +642,7 @@ export function UsersPage() {
                 Product Category / Entity Scopes
               </Label>
               <div className="mt-1.5 space-y-2">
-                {productCategoryEntities.map((cat) => (
+                {productCategoryList.map((cat) => (
                   <label
                     key={cat.id}
                     className="flex cursor-pointer items-start gap-2.5 text-sm font-medium text-foreground"
@@ -654,9 +653,11 @@ export function UsersPage() {
                     />
                     <div>
                       <span>{cat.label}</span>
-                      <p className="text-xs font-normal text-muted-foreground">
-                        {cat.description}
-                      </p>
+                      {cat.description ? (
+                        <p className="text-xs font-normal text-muted-foreground">
+                          {cat.description}
+                        </p>
+                      ) : null}
                     </div>
                   </label>
                 ))}
@@ -666,7 +667,7 @@ export function UsersPage() {
             {/* Assigned Godowns */}
             <div className="space-y-2 rounded-xl border border-border p-3">
               <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Assigned Kerala Godowns
+                Assigned Godowns / Stock Locations
               </Label>
               <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
                 {stockLocationList

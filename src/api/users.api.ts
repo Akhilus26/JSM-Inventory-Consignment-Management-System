@@ -1,5 +1,6 @@
+import type { ManagedUser } from "@/types";
 import { mockUsers, toAuthUser, type MockUser } from "./mock/auth";
-import { permissionsForRole, type ManagedUser } from "./mock/access";
+import { permissionsForRole } from "./mock/access";
 
 export interface CreateUserInput {
   name: string;

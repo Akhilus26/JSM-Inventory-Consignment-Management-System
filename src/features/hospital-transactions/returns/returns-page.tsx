@@ -50,7 +50,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { HospitalReturn } from "@/api/mock/hospital-transactions";
+import type { HospitalReturn } from "@/types";
 
 const returnItemSchema = z.object({
   productId: z.string().min(1, "Select product."),

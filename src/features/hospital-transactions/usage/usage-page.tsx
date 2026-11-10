@@ -49,7 +49,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { UsageConfirmationRecord } from "@/api/mock/hospital-transactions";
+import type { UsageConfirmationRecord } from "@/types";
 
 const usageItemSchema = z.object({
   productId: z.string(),

@@ -22,7 +22,7 @@ import {
   updateRequisitionStatus,
 } from "@/api/hospital-transactions.api";
 import { getHospitals, getDoctors, getProducts } from "@/api/masters.api";
-import { mockCompanies } from "@/api/mock/organisation";
+import { getCompanies } from "@/api/organisation.api";
 import { hasPermission } from "@/lib/auth-store";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { HospitalRequisition } from "@/api/mock/hospital-transactions";
+import type { HospitalRequisition } from "@/types";
 
 const reqItemSchema = z.object({
   productId: z.string().min(1, "Select product."),
@@ -83,6 +83,7 @@ export function RequisitionsPage() {
   const canEdit = hasPermission("hospital-transactions", "edit");
 
   const requisitionsQuery = useQuery({ queryKey: ["requisitions"], queryFn: getRequisitions });
+  const companiesQuery = useQuery({ queryKey: ["companies"], queryFn: getCompanies });
   const hospitalsQuery = useQuery({ queryKey: ["hospitals"], queryFn: () => getHospitals() });
   const doctorsQuery = useQuery({ queryKey: ["doctors"], queryFn: () => getDoctors() });
   const productsQuery = useQuery({ queryKey: ["products"], queryFn: () => getProducts() });
@@ -94,7 +95,7 @@ export function RequisitionsPage() {
       doctorId: "",
       surgeryDate: new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10),
       surgeryType: "",
-      companyId: "comp-jsm",
+      companyId: "",
       notes: "",
       items: [{ productId: "", quantityRequested: 1, assortedSizes: "" }],
     },
@@ -109,7 +110,7 @@ export function RequisitionsPage() {
     mutationFn: async (values: RequisitionFormValues) => {
       const hosp = hospitalsQuery.data?.find((h) => h.id === values.hospitalId);
       const doc = doctorsQuery.data?.find((d) => d.id === values.doctorId);
-      const comp = mockCompanies.find((c) => c.id === values.companyId);
+      const comp = companiesQuery.data?.find((c) => c.id === values.companyId);
 
       const items = values.items.map((i) => {
         const prod = productsQuery.data?.find((p) => p.id === i.productId);
@@ -130,7 +131,7 @@ export function RequisitionsPage() {
         surgeryDate: values.surgeryDate,
         surgeryType: values.surgeryType,
         companyId: values.companyId,
-        companyName: comp?.name ?? "Jai Sai Maruthi Surgicals",
+        companyName: comp?.name ?? "",
         status: "pending",
         notes: values.notes,
         items,
@@ -158,7 +159,7 @@ export function RequisitionsPage() {
       doctorId: doctorsQuery.data?.[0]?.id ?? "",
       surgeryDate: new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10),
       surgeryType: "Total Knee Arthroplasty (TKA)",
-      companyId: "comp-jsm",
+      companyId: companiesQuery.data?.[0]?.id ?? "",
       notes: "",
       items: [
         {
@@ -413,7 +414,7 @@ export function RequisitionsPage() {
                   <SelectValue placeholder="Select Company" />
                 </SelectTrigger>
                 <SelectContent>
-                  {mockCompanies.map((c) => (
+                  {(companiesQuery.data ?? []).map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.name} ({c.code})
                     </SelectItem>

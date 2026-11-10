@@ -12,8 +12,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { tallyApi } from "@/api/tally.api";
-import { mockCompanies } from "@/api/mock/organisation";
-import type { TallyRecord, TallySyncStatus } from "@/api/mock/tally";
+import { getCompanies } from "@/api/organisation.api";
+import type { TallyRecord, TallySyncStatus } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -44,6 +44,10 @@ export function TallyHistoryPage() {
   const { data: records = [], isLoading } = useQuery({
     queryKey: ["tally-history-records"],
     queryFn: () => tallyApi.getRecords(),
+  });
+  const companiesQuery = useQuery({
+    queryKey: ["companies"],
+    queryFn: getCompanies,
   });
 
   const filteredRecords = React.useMemo(() => {
@@ -117,7 +121,7 @@ export function TallyHistoryPage() {
             onChange={(e) => setSelectedCompany(e.target.value)}
           >
             <option value="all">All Companies</option>
-            {mockCompanies.map((c) => (
+            {(companiesQuery.data ?? []).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>

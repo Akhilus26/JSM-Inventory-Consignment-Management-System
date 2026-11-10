@@ -25,7 +25,7 @@ import {
   getRequisitions,
 } from "@/api/hospital-transactions.api";
 import { getHospitals, getDoctors, getProducts, getBatches } from "@/api/masters.api";
-import { mockCompanies } from "@/api/mock/organisation";
+import { getCompanies } from "@/api/organisation.api";
 import { hasPermission } from "@/lib/auth-store";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -55,7 +55,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { HospitalDeliveryChallan } from "@/api/mock/hospital-transactions";
+import type { HospitalDeliveryChallan } from "@/types";
 
 const deliveryItemSchema = z.object({
   productId: z.string().min(1, "Select product."),
@@ -92,6 +92,7 @@ export function DeliveriesPage() {
   const canEdit = hasPermission("hospital-transactions", "edit");
 
   const deliveriesQuery = useQuery({ queryKey: ["deliveries"], queryFn: getDeliveries });
+  const companiesQuery = useQuery({ queryKey: ["companies"], queryFn: getCompanies });
   const requisitionsQuery = useQuery({ queryKey: ["requisitions"], queryFn: getRequisitions });
   const hospitalsQuery = useQuery({ queryKey: ["hospitals"], queryFn: () => getHospitals() });
   const doctorsQuery = useQuery({ queryKey: ["doctors"], queryFn: () => getDoctors() });
@@ -108,8 +109,8 @@ export function DeliveriesPage() {
       hospitalReferenceNumber: "",
       surgeryDate: new Date().toISOString().slice(0, 10),
       dispatchDate: new Date().toISOString().slice(0, 10),
-      deliveryPerson: "Ramesh K.",
-      companyId: "comp-jsm",
+      deliveryPerson: "",
+      companyId: "",
       notes: "",
       items: [{ productId: "", batchNumber: "", quantity: 1 }],
     },
@@ -124,7 +125,7 @@ export function DeliveriesPage() {
     mutationFn: async (values: DeliveryFormValues) => {
       const hosp = hospitalsQuery.data?.find((h) => h.id === values.hospitalId);
       const doc = doctorsQuery.data?.find((d) => d.id === values.doctorId);
-      const comp = mockCompanies.find((c) => c.id === values.companyId);
+      const comp = companiesQuery.data?.find((c) => c.id === values.companyId);
 
       const items = values.items.map((i) => {
         const prod = productsQuery.data?.find((p) => p.id === i.productId);
@@ -150,7 +151,7 @@ export function DeliveriesPage() {
         dispatchDate: values.dispatchDate,
         deliveryPerson: values.deliveryPerson,
         companyId: values.companyId,
-        companyName: comp?.name ?? "Jai Sai Maruthi Surgicals",
+        companyName: comp?.name ?? "",
         status: "in-transit",
         notes: values.notes,
         items,
@@ -183,8 +184,8 @@ export function DeliveriesPage() {
       hospitalReferenceNumber: "",
       surgeryDate: new Date().toISOString().slice(0, 10),
       dispatchDate: new Date().toISOString().slice(0, 10),
-      deliveryPerson: "Ramesh K.",
-      companyId: "comp-jsm",
+      deliveryPerson: "",
+      companyId: companiesQuery.data?.[0]?.id ?? "",
       notes: "",
       items: [
         {
@@ -483,7 +484,7 @@ export function DeliveriesPage() {
                   <SelectValue placeholder="Select Company" />
                 </SelectTrigger>
                 <SelectContent>
-                  {mockCompanies.map((c) => (
+                  {(companiesQuery.data ?? []).map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.name} ({c.code})
                     </SelectItem>

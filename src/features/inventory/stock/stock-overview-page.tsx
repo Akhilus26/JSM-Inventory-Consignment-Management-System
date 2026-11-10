@@ -12,8 +12,7 @@ import {
   ClipboardList,
 } from "lucide-react";
 import { getStockOverview } from "@/api/inventory.api";
-import { getStockLocations } from "@/api/organisation.api";
-import { mockCompanies } from "@/api/mock/organisation";
+import { getCompanies, getStockLocations } from "@/api/organisation.api";
 import { hasPermission } from "@/lib/auth-store";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -43,6 +42,7 @@ export function StockOverviewPage() {
   const [categoryTab, setCategoryTab] = useState<"all" | "godowns" | "consignment" | "damaged">("all");
 
   const stockQuery = useQuery({ queryKey: ["stock-overview"], queryFn: () => getStockOverview() });
+  const companiesQuery = useQuery({ queryKey: ["companies"], queryFn: getCompanies });
   const locationsQuery = useQuery({
     queryKey: ["stock-locations"],
     queryFn: () => getStockLocations(),
@@ -191,7 +191,7 @@ export function StockOverviewPage() {
             className="h-8 text-xs"
             onClick={() => setCategoryTab("godowns")}
           >
-            Company Godowns (Kerala)
+            Company Godowns
           </Button>
           <Button
             size="sm"
@@ -229,7 +229,7 @@ export function StockOverviewPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Companies</SelectItem>
-                {mockCompanies.map((c) => (
+                {(companiesQuery.data ?? []).map((c) => (
                   <SelectItem key={c.id} value={c.id}>
                     {c.code}
                   </SelectItem>

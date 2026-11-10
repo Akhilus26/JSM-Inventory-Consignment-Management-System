@@ -1,4 +1,4 @@
-import type { Product, Batch, Supplier, Hospital, Doctor } from "@/types";
+import type { Product, Batch, Supplier, Hospital, Doctor, ProductCategory } from "@/types";
 import {
   mockProducts,
   mockBatches,
@@ -218,4 +218,24 @@ export async function updateDoctor(id: string, input: Partial<Doctor>): Promise<
   if (!item) throw new Error("Doctor not found.");
   Object.assign(item, input);
   return { ...item };
+}
+
+// Configurable product categories store (retrieved from backend API)
+const mockProductCategories: ProductCategory[] = [
+  { id: "cat-trauma", label: "Trauma Implants", description: "Plates, screws, pins and fixators" },
+  { id: "cat-devices", label: "Surgical Devices", description: "Specialized surgical devices and prostheses" },
+  { id: "cat-disposables", label: "Disposables & Sutures", description: "Sterile consumables, sutures and packs" },
+];
+
+export async function getProductCategories(): Promise<ProductCategory[]> {
+  return [...mockProductCategories];
+}
+
+export async function createProductCategory(input: Omit<ProductCategory, "id">): Promise<ProductCategory> {
+  const newCat: ProductCategory = {
+    ...input,
+    id: `cat-${Date.now().toString(36)}`,
+  };
+  mockProductCategories.push(newCat);
+  return newCat;
 }

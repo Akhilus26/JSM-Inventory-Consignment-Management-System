@@ -15,8 +15,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { approvalsApi } from "@/api/approvals.api";
-import { mockCompanies } from "@/api/mock/organisation";
-import type { ApprovalCategory, ApprovalRequest } from "@/api/mock/approvals";
+import { getCompanies } from "@/api/organisation.api";
+import type { ApprovalCategory, ApprovalRequest } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -67,6 +67,10 @@ export function ApprovalsPage() {
   const { data: allApprovals = [], isLoading } = useQuery({
     queryKey: ["approvals"],
     queryFn: () => approvalsApi.getApprovals(),
+  });
+  const companiesQuery = useQuery({
+    queryKey: ["companies"],
+    queryFn: getCompanies,
   });
 
   const approveMutation = useMutation({
@@ -260,7 +264,7 @@ export function ApprovalsPage() {
               onChange={(e) => setSelectedCompany(e.target.value)}
             >
               <option value="all">All Companies</option>
-              {mockCompanies.map((c) => (
+              {(companiesQuery.data ?? []).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>

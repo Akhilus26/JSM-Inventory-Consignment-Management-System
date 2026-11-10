@@ -11,8 +11,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { tallyApi } from "@/api/tally.api";
-import { mockCompanies } from "@/api/mock/organisation";
-import type { TallyRecord } from "@/api/mock/tally";
+import { getCompanies } from "@/api/organisation.api";
+import type { TallyRecord } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -49,6 +49,10 @@ export function TallyFailedPage() {
   const { data: records = [], isLoading } = useQuery({
     queryKey: ["tally-failed-records"],
     queryFn: () => tallyApi.getRecords({ status: "failed" }),
+  });
+  const companiesQuery = useQuery({
+    queryKey: ["companies"],
+    queryFn: getCompanies,
   });
 
   const retrySingleMutation = useMutation({
@@ -179,7 +183,7 @@ export function TallyFailedPage() {
             onChange={(e) => setSelectedCompany(e.target.value)}
           >
             <option value="all">All Companies</option>
-            {mockCompanies.map((c) => (
+            {(companiesQuery.data ?? []).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>

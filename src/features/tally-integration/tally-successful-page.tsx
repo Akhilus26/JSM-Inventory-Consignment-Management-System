@@ -2,8 +2,8 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Download, Eye, FileCheck, Search, Server } from "lucide-react";
 import { tallyApi } from "@/api/tally.api";
-import { mockCompanies } from "@/api/mock/organisation";
-import type { TallyRecord } from "@/api/mock/tally";
+import { getCompanies } from "@/api/organisation.api";
+import type { TallyRecord } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +34,10 @@ export function TallySuccessfulPage() {
   const { data: records = [], isLoading } = useQuery({
     queryKey: ["tally-successful-records"],
     queryFn: () => tallyApi.getRecords({ status: "success" }),
+  });
+  const companiesQuery = useQuery({
+    queryKey: ["companies"],
+    queryFn: getCompanies,
   });
 
   const filteredRecords = React.useMemo(() => {
@@ -107,7 +111,7 @@ export function TallySuccessfulPage() {
             onChange={(e) => setSelectedCompany(e.target.value)}
           >
             <option value="all">All Companies</option>
-            {mockCompanies.map((c) => (
+            {(companiesQuery.data ?? []).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>

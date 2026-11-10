@@ -15,7 +15,7 @@ import {
   Truck,
 } from "lucide-react";
 import { getSuppliers, createSupplier, updateSupplier } from "@/api/masters.api";
-import { mockCompanies } from "@/api/mock/organisation";
+import { getCompanies } from "@/api/organisation.api";
 import type { Supplier } from "@/types";
 import { hasPermission } from "@/lib/auth-store";
 import { Badge } from "@/components/ui/badge";
@@ -71,6 +71,7 @@ export function SuppliersPage() {
   const canEdit = hasPermission("suppliers", "edit");
 
   const suppliersQuery = useQuery({ queryKey: ["suppliers"], queryFn: () => getSuppliers() });
+  const companiesQuery = useQuery({ queryKey: ["companies"], queryFn: getCompanies });
 
   const form = useForm<SupplierFormValues>({
     resolver: zodResolver(supplierSchema),
@@ -81,7 +82,7 @@ export function SuppliersPage() {
       email: "",
       city: "",
       tallyLedgerReference: "",
-      companyId: "comp-jsm",
+      companyId: "",
     },
   });
 
@@ -100,7 +101,7 @@ export function SuppliersPage() {
 
   const saveMutation = useMutation({
     mutationFn: async (values: SupplierFormValues) => {
-      const comp = mockCompanies.find((c) => c.id === values.companyId);
+      const comp = companiesQuery.data?.find((c) => c.id === values.companyId);
       if (editing) {
         return updateSupplier(editing.id, {
           ...values,
@@ -109,7 +110,7 @@ export function SuppliersPage() {
       }
       return createSupplier({
         ...values,
-        companyName: comp?.name ?? "Jai Sai Maruthi Surgicals",
+        companyName: comp?.name ?? "",
         active: true,
       });
     },
@@ -130,7 +131,7 @@ export function SuppliersPage() {
       email: "",
       city: "",
       tallyLedgerReference: "",
-      companyId: mockCompanies[0]?.id ?? "comp-jsm",
+      companyId: companiesQuery.data?.[0]?.id ?? "",
     });
     setFormOpen(true);
   };
@@ -205,7 +206,7 @@ export function SuppliersPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Companies</SelectItem>
-                {mockCompanies.map((c) => (
+                {(companiesQuery.data ?? []).map((c) => (
                   <SelectItem key={c.id} value={c.id}>
                     {c.code}
                   </SelectItem>
@@ -371,7 +372,7 @@ export function SuppliersPage() {
                   <SelectValue placeholder="Select Company" />
                 </SelectTrigger>
                 <SelectContent>
-                  {mockCompanies.map((c) => (
+                  {(companiesQuery.data ?? []).map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.name} ({c.code})
                     </SelectItem>

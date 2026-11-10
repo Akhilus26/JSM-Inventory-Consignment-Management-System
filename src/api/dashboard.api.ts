@@ -1,4 +1,4 @@
-import type { ActivityItem, Delivery, PendingAction, StockMovement } from "@/types";
+import type { ActivityItem, Delivery, PendingAction, StockMovement, NotificationItem } from "@/types";
 import {
   dashboardSummary,
   stockMovementTrend,
@@ -6,6 +6,7 @@ import {
   recentDeliveries,
   pendingActions,
   recentActivities,
+  notifications,
 } from "./mock/data";
 
 /**
@@ -47,6 +48,14 @@ export async function getDashboard(): Promise<DashboardData> {
   }
 
   const { data } = await apiClientGet<DashboardData>("/dashboard/summary");
+  return data;
+}
+
+export async function getNotifications(): Promise<NotificationItem[]> {
+  if (USE_MOCK_API) {
+    return [...notifications];
+  }
+  const { data } = await apiClientGet<NotificationItem[]>("/notifications");
   return data;
 }
 

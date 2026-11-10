@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Building2, CirclePlus, Edit2, MapPin, RefreshCw, Search, ShieldAlert } from "lucide-react";
 import { getHospitals, createHospital, updateHospital } from "@/api/masters.api";
-import { mockCompanies } from "@/api/mock/organisation";
+import { getCompanies } from "@/api/organisation.api";
 import type { Hospital } from "@/types";
 import { hasPermission } from "@/lib/auth-store";
 import { Badge } from "@/components/ui/badge";
@@ -63,18 +63,19 @@ export function HospitalsPage() {
   const canEdit = hasPermission("hospitals", "edit");
 
   const hospitalsQuery = useQuery({ queryKey: ["hospitals"], queryFn: () => getHospitals() });
+  const companiesQuery = useQuery({ queryKey: ["companies"], queryFn: getCompanies });
 
   const form = useForm<HospitalFormValues>({
     resolver: zodResolver(hospitalSchema),
     defaultValues: {
       name: "",
-      city: "Thiruvananthapuram",
+      city: "",
       address: "",
       contactPerson: "",
       phone: "",
       email: "",
       tallyLedgerReference: "",
-      companyId: "comp-jsm",
+      companyId: "",
     },
   });
 
@@ -100,7 +101,7 @@ export function HospitalsPage() {
 
   const saveMutation = useMutation({
     mutationFn: async (values: HospitalFormValues) => {
-      const comp = mockCompanies.find((c) => c.id === values.companyId);
+      const comp = companiesQuery.data?.find((c) => c.id === values.companyId);
       if (editing) {
         return updateHospital(editing.id, {
           ...values,
@@ -109,7 +110,7 @@ export function HospitalsPage() {
       }
       return createHospital({
         ...values,
-        companyName: comp?.name ?? "Jai Sai Maruthi Surgicals",
+        companyName: comp?.name ?? "",
         active: true,
       });
     },
@@ -131,7 +132,7 @@ export function HospitalsPage() {
       phone: "",
       email: "",
       tallyLedgerReference: "",
-      companyId: mockCompanies[0]?.id ?? "comp-jsm",
+      companyId: companiesQuery.data?.[0]?.id ?? "",
     });
     setFormOpen(true);
   };
@@ -220,7 +221,7 @@ export function HospitalsPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Companies</SelectItem>
-                {mockCompanies.map((c) => (
+                {(companiesQuery.data ?? []).map((c) => (
                   <SelectItem key={c.id} value={c.id}>
                     {c.code}
                   </SelectItem>
@@ -389,7 +390,7 @@ export function HospitalsPage() {
                   <SelectValue placeholder="Select Company" />
                 </SelectTrigger>
                 <SelectContent>
-                  {mockCompanies.map((c) => (
+                  {(companiesQuery.data ?? []).map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.name} ({c.code})
                     </SelectItem>

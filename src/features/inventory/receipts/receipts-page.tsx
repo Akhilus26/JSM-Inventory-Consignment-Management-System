@@ -16,8 +16,7 @@ import {
 } from "lucide-react";
 import { getReceipts, createReceipt } from "@/api/inventory.api";
 import { getSuppliers, getProducts } from "@/api/masters.api";
-import { getStockLocations } from "@/api/organisation.api";
-import { mockCompanies } from "@/api/mock/organisation";
+import { getCompanies, getStockLocations } from "@/api/organisation.api";
 import { hasPermission, getAuthUser } from "@/lib/auth-store";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,7 +46,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { StockReceipt } from "@/api/mock/inventory";
+import type { StockReceipt } from "@/types";
 
 const receiptItemSchema = z.object({
   productId: z.string().min(1, "Select product."),
@@ -78,6 +77,7 @@ export function ReceiptsPage() {
   const currentUser = getAuthUser();
 
   const receiptsQuery = useQuery({ queryKey: ["receipts"], queryFn: getReceipts });
+  const companiesQuery = useQuery({ queryKey: ["companies"], queryFn: getCompanies });
   const suppliersQuery = useQuery({ queryKey: ["suppliers"], queryFn: () => getSuppliers() });
   const productsQuery = useQuery({ queryKey: ["products"], queryFn: () => getProducts() });
   const locationsQuery = useQuery({
@@ -89,7 +89,7 @@ export function ReceiptsPage() {
     resolver: zodResolver(receiptSchema),
     defaultValues: {
       supplierId: "",
-      companyId: "comp-jsm",
+      companyId: "",
       destinationLocationId: "",
       receivedDate: new Date().toISOString().slice(0, 10),
       notes: "",
@@ -105,7 +105,7 @@ export function ReceiptsPage() {
   const saveMutation = useMutation({
     mutationFn: async (values: ReceiptFormValues) => {
       const supplier = suppliersQuery.data?.find((s) => s.id === values.supplierId);
-      const company = mockCompanies.find((c) => c.id === values.companyId);
+      const company = companiesQuery.data?.find((c) => c.id === values.companyId);
       const loc = locationsQuery.data?.find((l) => l.id === values.destinationLocationId);
 
       const items = values.items.map((item) => {
@@ -125,7 +125,7 @@ export function ReceiptsPage() {
         supplierId: values.supplierId,
         supplierName: supplier?.name ?? "Supplier",
         companyId: values.companyId,
-        companyName: company?.name ?? "Jai Sai Maruthi Surgicals",
+        companyName: company?.name ?? "",
         destinationLocationId: values.destinationLocationId,
         destinationLocationName: loc?.name ?? "Main Godown",
         receivedDate: values.receivedDate,
@@ -147,7 +147,7 @@ export function ReceiptsPage() {
   const openCreate = () => {
     form.reset({
       supplierId: suppliersQuery.data?.[0]?.id ?? "",
-      companyId: "comp-jsm",
+      companyId: companiesQuery.data?.[0]?.id ?? "",
       destinationLocationId: locationsQuery.data?.[0]?.id ?? "",
       receivedDate: new Date().toISOString().slice(0, 10),
       notes: "",
@@ -335,7 +335,7 @@ export function ReceiptsPage() {
                     <SelectValue placeholder="Select Company" />
                   </SelectTrigger>
                   <SelectContent>
-                    {mockCompanies.map((c) => (
+                    {(companiesQuery.data ?? []).map((c) => (
                       <SelectItem key={c.id} value={c.id}>
                         {c.name} ({c.code})
                       </SelectItem>

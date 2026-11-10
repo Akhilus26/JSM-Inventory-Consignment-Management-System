@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { CirclePlus, Edit2, Package, Search, ShieldAlert, Tag, RefreshCw } from "lucide-react";
 import { getProducts, createProduct, updateProduct } from "@/api/masters.api";
-import { mockCompanies } from "@/api/mock/organisation";
+import { getCompanies } from "@/api/organisation.api";
 import type { Product } from "@/types";
 import { hasPermission } from "@/lib/auth-store";
 import { Badge } from "@/components/ui/badge";
@@ -64,14 +64,18 @@ export function ProductsPage() {
     queryKey: ["products"],
     queryFn: () => getProducts(),
   });
+  const companiesQuery = useQuery({
+    queryKey: ["companies"],
+    queryFn: getCompanies,
+  });
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
     defaultValues: {
       code: "",
       name: "",
-      category: "Joint Replacement",
-      companyId: "comp-jsm",
+      category: "",
+      companyId: "",
       unit: "PCS",
       tallyReference: "",
     },
@@ -99,7 +103,7 @@ export function ProductsPage() {
 
   const saveMutation = useMutation({
     mutationFn: async (values: ProductFormValues) => {
-      const comp = mockCompanies.find((c) => c.id === values.companyId);
+      const comp = companiesQuery.data?.find((c) => c.id === values.companyId);
       if (editing) {
         return updateProduct(editing.id, {
           ...values,
@@ -108,7 +112,7 @@ export function ProductsPage() {
       }
       return createProduct({
         ...values,
-        company: comp?.name ?? "Jai Sai Maruthi Surgicals",
+        company: comp?.name ?? "",
         active: true,
       });
     },
@@ -125,8 +129,8 @@ export function ProductsPage() {
     form.reset({
       code: "",
       name: "",
-      category: categories[0] ?? "Joint Replacement",
-      companyId: mockCompanies[0]?.id ?? "comp-jsm",
+      category: categories[0] ?? "",
+      companyId: companiesQuery.data?.[0]?.id ?? "",
       unit: "PCS",
       tallyReference: "",
     });
@@ -228,7 +232,7 @@ export function ProductsPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Companies</SelectItem>
-                {mockCompanies.map((c) => (
+                {(companiesQuery.data ?? []).map((c) => (
                   <SelectItem key={c.id} value={c.id}>
                     {c.code}
                   </SelectItem>
@@ -418,7 +422,7 @@ export function ProductsPage() {
                   <SelectValue placeholder="Select Company" />
                 </SelectTrigger>
                 <SelectContent>
-                  {mockCompanies.map((c) => (
+                  {(companiesQuery.data ?? []).map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.name} ({c.code})
                     </SelectItem>

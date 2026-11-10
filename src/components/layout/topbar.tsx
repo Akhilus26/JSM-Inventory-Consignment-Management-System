@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, ChevronRight, LogOut, Menu, Moon, Search, Sun, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useTheme } from "@/lib/theme";
 import { getAuthUser, signOutSession, useAuthSession } from "@/lib/auth-store";
 import { logout } from "@/api/auth.api";
-import { notifications } from "@/api/mock/data";
+import { getNotifications } from "@/api/dashboard.api";
 import { navItemByPath } from "./navigation";
 
 interface TopbarProps {
@@ -28,6 +28,11 @@ export function Topbar({ onOpenMobileNav }: TopbarProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const { data: notifications = [] } = useQuery({
+    queryKey: ["notifications"],
+    queryFn: () => getNotifications(),
+  });
   const unreadCount = notifications.filter((n) => n.unread).length;
 
   const crumbs = getBreadcrumbs(pathname);
