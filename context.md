@@ -14,7 +14,7 @@ Unlike traditional FMCG or standard e-commerce inventory, surgical implant distr
 2. **Partial Consumption & Sterile Returns**: Only the implanted unit is consumed and billed. The unconsumed standby implants must be inspected for sterile packaging integrity, logged, and returned to godown inventory.
 3. **Sterility & Shelf-Life Surveillance**: Every batch carries an immutable sterility expiration date. Implanting an expired unit is life-threatening; items approaching expiry (30, 60, 90 days) must be proactively monitored, quarantined, or returned to suppliers.
 4. **Multi-Company & Multi-Branch Accounting**: JSM operates across three distinct TallyPrime accounting legal entities, with inventory physically dispersed across central godowns, branch stock points, and hospital-based consignment shelves.
-5. **Real-time Accounting Synchronization**: Every Good Receipt Note (GRN), delivery challan, credit note for returns, final tax invoice, and field cash collection must synchronize seamlessly with TallyPrime without human double-entry.
+5. **Real-time Accounting Synchronization**: Every Good Receipt Note (GRN), delivery challan, credit note for returns, and final tax invoice must synchronize seamlessly with TallyPrime without human double-entry (cash collections, payment tracking, and financial transactions are handled strictly within TallyPrime).
 
 ---
 
@@ -23,8 +23,8 @@ Unlike traditional FMCG or standard e-commerce inventory, surgical implant distr
 This project delivers a production-grade, enterprise-ready React 19 single-page application built on top of modern frontend engineering standards:
 
 ### 1. Technology Foundation & Clean Modern Stack
-- **Framework**: React 19 + TypeScript (strict mode with `0` type errors).
-- **Routing & SSR Engine**: TanStack Router (file-based routing with `@tanstack/react-start`) providing 36 fully mapped routes with client-side caching and preloading.
+- **Framework**: React 19 + TypeScript (strict mode with `0` type errors and `exactOptionalPropertyTypes`).
+- **Routing & SSR Engine**: TanStack Router (file-based routing with `@tanstack/react-start`) providing 35 fully mapped routes with client-side caching and preloading.
 - **State & Data Fetching**: TanStack React Query v5 with optimistic updates and caching.
 - **Styling & UI Components**: Tailwind CSS v4 + Radix UI primitives / shadcn/ui components.
 - **Design System**: Official JSM brand theme (Primary Navy `#071943`, Royal Blue `#0878D1`, Cyan Accent `#00AEEF`, Light Slate `#F4F8FC`) with dark/light theme switching.
@@ -33,50 +33,77 @@ This project delivers a production-grade, enterprise-ready React 19 single-page 
 - **Build System**: Clean standalone Vite 8 + Nitro engine completely decoupled from external vendor frameworks or telemetry.
 - **Brand Identity**: Authentic JSM logo (`jsm-logo.png`) bundled locally, with crisp vector SVG (`favicon.svg`) and anti-aliased PNG (`favicon.png`) favicons.
 
-### 2. Multi-Company & Location Hierarchy
+### 2. Multi-Company & Kerala Operations Rollout Structure
 - Full native support for the three core Tally companies:
   1. **Jai Sai Maruthi Surgicals (`JSM`)** – Thiruvananthapuram
   2. **Jaisom Surgical (`JSS`)** – Ernakulam
-  3. **Jaisom Pharma (`JSP`)** – Bangalore, Hyderabad, Calicut
-- Separation of Company Legal Entity, Business Branch, and Physical Stock Location (`central-warehouse`, `branch-godown`, `hospital-consignment`).
+  3. **Jaisom Pharma (`JSP`)** – Calicut / Central
+- **Kerala Rollout Scope**: Physical inventory operations in Phase 1 are strictly limited to Kerala across 4 active godowns:
+  - `WH-TVM-01` (Trivandrum Central Godown – Primary Logistics & Implant Depot)
+  - `WH-TVM-02` (Trivandrum Transit Godown – Secondary Buffer & Transit Staging)
+  - `WH-EKM-01` (Ernakulam Hub Godown – Central Kerala Operations)
+  - `WH-CLT-01` (Calicut Depot Godown – North Kerala Operations)
+- **Excluded Depots**: Bangalore (`WH-BLR-01`) and Hyderabad (`WH-HYD-01`) depots are explicitly marked inactive and excluded from the initial rollout.
+- **Decoupled Architecture**: Company, branch, and physical godown are strictly separate concepts with configurable mappings (no hardcoded 1-to-1 assumptions).
 
-### 3. Dynamic Role-Based Access Control (RBAC)
-- Fine-grained permission model spanning **17 system modules** across **6 atomic actions** (`view`, `create`, `edit`, `delete`, `approve`, `export`).
-- Dynamic company and branch scoping restricting staff members to authorized entities.
-- User management interface with interactive permission matrix and role assignments.
+### 3. User Management & Access Control Scoping
+- **Super Admin Exclusivity**: Only Super Admin can provision users and configure system roles/permissions. Protected by permission guards and visual security banners.
+- **Multi-Company Assignments**: Staff members can be assigned access to one, two, or all three Tally companies (`JSM`, `JSS`, `JSP`).
+- **Product Category / Entity Scopes**: Granular access scoping by product divisions (`Trauma`, `TTK`, `S&A (Disposables)`).
+- **Kerala Godown Allocations**: Users can be assigned specific active Kerala godowns, with Trivandrum core logistics personnel overseeing inventory allocations statewide across Kerala.
+- **Fine-Grained Permissions**: Strict separation of permissions (`view`, `create`, `edit`, `delete`, `approve`, `export`) across 16 system modules.
 
-### 4. End-to-End Surgery Consignment Lifecycle
-- Complete digitized pipeline: **Requisition (`RQ`)** → **Delivery Challan (`DC`)** → **Intraoperative Consumption** → **Standby Item Return (`RTN`)** → **Usage Confirmation (`UC`)** → **Billing Reconciliation (`INV`)**.
+### 4. Stock Movement & Transfer Approvals
+- Every physical inter-godown stock transfer requires a formal managerial authorization workflow:
+  - Statuses: `pending-approval` → `approved` → `in-transit` → `completed` (or `rejected`).
+  - Rejection requires entering a mandatory reason recorded in the immutable audit trail.
+  - Transfer details modal provides full audit information (`approvedBy`, `approvedAt`, `dispatchedAt`, `completedAt`).
+- **Strict Prohibition on Hospital-to-Hospital Transfers**: Direct transfer of unused surgical implants between hospitals is strictly prohibited. Unused stock must return to a company godown first.
 
-### 5. Inventory & Sterility Quality Control
-- Live stock surveillance across all godowns with batch-level shelf-life tracking.
-- Barcode verification tool for fast mobile/camera scanning.
-- Damaged and compromised pack quarantine mechanism with mandatory root-cause tracking.
-- Automated movement audit trail recording every stock receipt, transfer, delivery, and adjustment.
+### 5. Hospital Delivery Challans (DC) with Patient Traceability
+- Delivery Challans require mandatory non-clinical traceability fields:
+  - `Patient Name`: Primary patient identifier for surgery matching.
+  - `Hospital Reference Number (MRN / GRN)`: Medical Record Number or hospital Goods Receipt Number.
+  - Strictly non-clinical: collects no diagnoses, medical history, or clinical records.
+- Simulated barcode scanning capability for fast batch/GTIN mobile capture.
+- Real-time tracking from challan generation to delivery acknowledgement.
 
-### 6. Field Cash & Cheque Collections
-- Field collections register for OT advances and bill settlements with receipt generation, handover status, and multi-mode payment tracking (`cash`, `cheque`, `neft-rtgs`).
+### 6. Hospital Stock Surveillance & Multi-Stage Returns
+- Distinct stock categorization across the entire operational lifecycle:
+  1. Available stock in company godowns.
+  2. Consignment stock delivered to hospitals.
+  3. Confirmed consumed stock.
+  4. Unused stock awaiting physical return (`pending-pickup`).
+  5. Stock physically received at godown (`received-at-godown`).
+  6. Quarantined / damaged stock.
+- **Physical Inspection Gate**: Unused standby items are NOT automatically returned to available inventory. They must be physically received at a company godown, undergo sterile blister packaging quality inspection, and only if packaging is `intact` are they restocked; if `compromised` or `opened`, they are routed to quarantine with root-cause documentation.
 
-### 7. Bi-directional TallyPrime Integration
-- Sync dashboard monitoring company health on port 9000.
+### 7. Exclusion of Cash and Financial Operations
+- Cash collection, payment tracking, and financial settlement workflows are completely outside this application.
+- Handled exclusively within corporate TallyPrime by corporate accounting staff.
+- All cash collection screens, navigation items, routes, and approval categories have been completely removed.
+
+### 8. Bi-directional TallyPrime Integration
+- Architecture prepared for TallyPrime v6 and forthcoming v7 upgrade.
+- Live sync dashboard monitoring 3 Tally companies on port 9000.
 - Queued transmissions, success Daybook logs, and an in-browser XML payload inspector with live retry capability for failed syncs.
 
-### 8. Analytical Reporting & CSV Exports
+### 9. Analytical Reporting & CSV Exports
 - Filterable valuation reports, batch shelf-life analysis, delivery consignment performance, return root-cause reports, and comprehensive CSV export utilities.
 
-### 9. Immutable Audit Trail & System Configuration
+### 10. Immutable Audit Trail & System Configuration
 - Tamper-evident audit logs capturing user, IP, action, entity, and deep before/after JSON diffs.
 - Central system configuration for Tally HTTP XML endpoints, scheduler frequencies, and auto-approval thresholds.
 
-### 10. Automated Testing & Reliability
-- 36 Vitest automated unit tests verifying complete route resolution and layout integrity.
+### 11. Automated Testing & Reliability
+- 35 Vitest automated unit tests verifying complete route resolution and layout integrity.
 - Zero TypeScript warnings or compilation errors (`npx tsc --noEmit`).
 
 ---
 
 ## 3. High-Level Architecture & Modules Overview
 
-The platform is structured into **8 functional areas** comprising **17 core modules** and **36 distinct web routes**:
+The platform is structured into **8 functional areas** comprising **16 core modules** and **35 distinct web routes**:
 
 ```
 ├── 1. Dashboard (1 Route)
@@ -104,9 +131,8 @@ The platform is structured into **8 functional areas** comprising **17 core modu
 │    ├── /hospitals/returns
 │    ├── /hospitals/usage
 │    └── /hospitals/billing
-├── 5. Operations & Approvals (2 Routes)
-│    ├── /approvals
-│    └── /cash-collection
+├── 5. Operations & Approvals (1 Route)
+│    └── /approvals
 ├── 6. TallyPrime Integration (5 Routes)
 │    ├── /tally
 │    ├── /tally/pending
@@ -132,7 +158,8 @@ The platform is structured into **8 functional areas** comprising **17 core modu
 * **Permission Area**: `dashboard:view`
 * **Purpose**: Serves as the operational flight deck for executives, store managers, and dispatchers.
 * **How It Works**:
-  - Displays KPI metric cards: Total Stock Valuation, Low Stock Alerts, Deliveries in Transit, and Pending Tally Vouchers.
+  - Displays strictly operational KPI metric cards: Total Stock Valuation, Low Stock Alerts, Deliveries in Transit, and Pending Tally Vouchers (no cash or payment metrics).
+  - **Active Kerala Godown Operations**: Live capacity, active status, and physical implant inventory distribution across Kerala rollout locations (`WH-TVM-01`, `WH-TVM-02`, `WH-EKM-01`, `WH-CLT-01`).
   - Interactive 14-day delivery vs. return movement trend chart using Recharts.
   - "Attention Required" widget highlighting near-expiry implants (<30 days), failed Tally synchronizations, and pending managerial authorizations.
   - Recent activity feed showing user actions and system status events.
@@ -142,7 +169,8 @@ The platform is structured into **8 functional areas** comprising **17 core modu
 * **Purpose**: Manages JSM's corporate hierarchy across 3 legal entities, regional branches, and physical warehouses.
 * **How It Works**:
   - Lists and manages the 3 Tally legal entities (`JSM`, `JSS`, `JSP`) with GSTIN, address, and legal Tally names.
-  - Defines business branches (e.g., TVM Central, Ernakulam, Bangalore) mapped to specific companies.
+  - **Kerala Rollout Scope**: Displays operational status banners highlighting Phase 1 Kerala rollout (Trivandrum Central `WH-TVM-01`, Trivandrum Transit `WH-TVM-02`, Ernakulam Hub `WH-EKM-01`, Calicut Depot `WH-CLT-01`) and clearly flags Bangalore (`WH-BLR-01`) and Hyderabad (`WH-HYD-01`) as excluded from initial rollout.
+  - **Decoupled Architecture**: Company legal entity, business branch, and physical godown are strictly separated to support configurable assignments rather than fixed 1-to-1 mappings.
   - Manages physical locations with type categorization:
     1. `central-warehouse`: Primary distribution hubs.
     2. `branch-godown`: Regional secondary storage.
@@ -152,17 +180,20 @@ The platform is structured into **8 functional areas** comprising **17 core modu
 * **Permission Area**: `users:view`, `users:create`, `users:edit`, `users:delete`
 * **Purpose**: Administers internal staff identities, credentials, active status, and organizational access boundaries.
 * **How It Works**:
-  - Shows user directory with status badges (`Active` / `Inactive`), assigned roles, and email addresses.
-  - Super Admin can create or edit users, assign them to specific roles, and restrict their visibility by assigning allowed `companyIds` and `branchIds`.
-  - When scoped to a branch, a user can only view or manage stock and transactions within their assigned territory.
+  - **Super Admin Exclusivity**: Protected by role guards; only Super Admin users have access to create, edit, or configure users.
+  - **Multi-Company Scoping**: Supports assigning staff members to any combination of the 3 Tally companies (`JSM`, `JSS`, `JSP`).
+  - **Product Category Scoping**: Allows restricting staff visibility by product divisions (`Trauma`, `TTK`, `S&A (Disposables)`).
+  - **Kerala Godown Allocations**: Assigns staff to specific active Kerala godowns. Trivandrum core logistics personnel oversee allocations and movements statewide.
+  - Granular action permissions (`view`, `create`, `edit`, `delete`, `approve`, `export`) maintained independently from company and location scopes.
 
 ### Module 4: Roles & Access Control (`/roles`)
 * **Permission Area**: `roles:view`, `roles:create`, `roles:edit`, `roles:delete`
 * **Purpose**: Configures dynamic Role-Based Access Control (RBAC) rules.
 * **How It Works**:
+  - **Super Admin Exclusivity**: Only Super Admin can manage system roles and permissions, enforced with security control banners.
   - Pre-seeded with system roles: `Super Admin` (wildcard `*` permissions) and `Store Keeper` (inventory and master management).
   - Admins can create custom roles (e.g., `Field Dispatcher`, `Hospital Coordinator`, `Accountant`).
-  - Interactive **6 × 17 Permission Matrix**: Grants or revokes `view`, `create`, `edit`, `delete`, `approve`, and `export` across each of the 17 modules.
+  - Interactive **6 × 16 Permission Matrix**: Grants or revokes `view`, `create`, `edit`, `delete`, `approve`, and `export` across each of the 16 modules.
   - System roles are protected from deletion to preserve operational continuity.
 
 ### Module 5: Supplier Registry (`/suppliers`)
@@ -213,14 +244,14 @@ The platform is structured into **8 functional areas** comprising **17 core modu
 * **How It Works**:
   - Configures stock locations and associates them with physical addresses and in-charge storekeepers.
   - Differentiates between primary warehouses, transit buffers, and hospital consignment godowns.
-  - Used by inventory transfer and delivery modules to ensure physical stock balance traceability.
+  - Active locations in Phase 1: `WH-TVM-01` (Central), `WH-TVM-02` (Transit), `WH-EKM-01` (Hub), `WH-CLT-01` (Depot).
 
 ### Module 11: Inventory Management (`/inventory/*`)
 * **Permission Area**: `inventory:view`, `inventory:create`, `inventory:edit`, `inventory:delete`
 * **Comprises 7 Specialized Sub-Modules**:
-  1. **Stock Overview (`/inventory/stock`)**: Comprehensive table of all items on hand across all godowns, with search by product name, batch, or godown.
+  1. **Stock Overview (`/inventory/stock`)**: Comprehensive table of all items on hand across all godowns, with quick-scope tabs (`All Stock`, `Company Godowns`, `Hospital Consignment Shelves`, `Damaged / Quarantined`) and search by product, batch, or godown.
   2. **Stock Receipts / GRN (`/inventory/receipts`)**: Goods Receipt Note recording vendor inbound shipments, verifying received quantities, batch numbers, and expiry dates before committing them to available stock.
-  3. **Stock Transfers (`/inventory/transfers`)**: Inter-godown transfers (e.g., Central Warehouse to Ernakulam Branch) with status tracking (`in-transit`, `completed`, `cancelled`).
+  3. **Stock Transfers (`/inventory/transfers`)**: Inter-godown transfers with mandatory managerial approval workflow (`pending-approval` → `approved` → `in-transit` → `completed` or `rejected` with mandatory reason). **Direct hospital-to-hospital transfers of unused implants are strictly prohibited.**
   4. **Barcode Scanning (`/inventory/barcode`)**: Live camera and handheld barcode scanner interface to decode implant GTIN/batch barcodes, verify item authenticity, and check expiry status on the spot.
   5. **Damaged Stock Quarantine (`/inventory/damaged`)**: Quarantines damaged packs or compromised sterility items with mandatory reason capture (`Package Seal Broken`, `Sterility Compromised`, `Dropped / Dent`, `Supplier Defect`).
   6. **Expired Stock (`/inventory/expired`)**: Dedicated monitor for expired implants preventing accidental dispatch, with write-off authorization requests.
@@ -234,48 +265,50 @@ The platform is structured into **8 functional areas** comprising **17 core modu
      - Staff enters surgery date, patient reference, surgeon, and required implant sizes plus standby sizes.
      - Status: `pending` → `packed` → `dispatched` → `completed`.
   2. **Deliveries / Challans (`/hospitals/deliveries`)**:
-     - Generates delivery challans (`DC-XXXX`) containing the primary and standby implants.
+     - Generates delivery challans (`DC-XXXX`) with mandatory non-clinical patient traceability:
+       - **Patient Name**: Identifies surgery case.
+       - **Hospital Reference Number (MRN / GRN)**: Hospital chart or goods receipt reference.
+     - Simulated barcode scanning capability for fast item and batch addition.
      - Assigns field delivery staff and tracks real-time status (`pending`, `in-transit`, `delivered`, `acknowledged`).
-     - Includes hospital OT receipt acknowledgement capture.
+     - Includes printable Challan preview with complete patient and hospital reference metadata.
   3. **Item Returns (`/hospitals/returns`)**:
      - After surgery, unconsumed standby items are logged for return (`RTN-XXXX`).
-     - Storekeeper verifies sterile packaging condition (`good` or `damaged`).
-     - Good items are restored to godown inventory; damaged items are routed to quarantine.
+     - **Hospital-to-Hospital Prohibition**: Returns MUST target a company godown; transfers between hospitals are blocked.
+     - **Multi-Stage Physical Quality Inspection**:
+       1. Created in `pending-pickup`.
+       2. Delivery personnel receive item at company godown (`received-at-godown`).
+       3. Storekeeper conducts sterile packaging inspection:
+          - If packaging is **Intact**: Status moves to `inspected-and-approved` and item is restocked to available inventory.
+          - If packaging is **Compromised / Opened**: Status moves to `quarantined` with mandatory root-cause reason; item is NOT restocked.
   4. **Usage Confirmation (`/hospitals/usage`)**:
      - Final sign-off record (`UC-XXXX`) confirming exactly which implant(s) were implanted into the patient.
+     - Automatically populates Patient Name and MRN/GRN from the originating Delivery Challan.
      - Reconciles: `Quantity Delivered` - `Quantity Returned` = `Quantity Consumed`.
      - Certified by hospital OT technician or operating surgeon.
   5. **Billing Records (`/hospitals/billing`)**:
      - Converts confirmed usage into formal billing records (`INV-XXXX`).
-     - Generates line items with estimated tax values and queues the invoice for TallyPrime sales voucher sync.
+     - Pre-stages confirmed consumption line items with estimated tax values for TallyPrime sales voucher export without cash forms.
 
 ### Module 13: Operations & Approvals (`/approvals`)
 * **Permission Area**: `approvals:view`, `approvals:approve`
-* **Purpose**: Multi-level managerial authorizations preventing unauthorized stock write-offs or credits.
+* **Purpose**: Multi-level managerial authorizations preventing unauthorized stock movements, write-offs, or credits.
 * **How It Works**:
-  - Categories: `order`, `return`, `damaged-stock`, `stock-adjustment`, `cash-collection`.
+  - Categories: `order`, `return`, `damaged-stock`, `stock-adjustment`, `stock-transfer`.
   - Authorizers can inspect request details, attached delivery references, and monetary value.
   - One-click **Approve** or **Reject**; rejection requires entering a mandatory reason to ensure audit compliance.
+  - Cash collections are completely excluded; financial collections remain in TallyPrime.
 
-### Module 14: Cash Collection (`/cash-collection`)
-* **Permission Area**: `cash-collection:view`, `cash-collection:create`, `cash-collection:edit`
-* **Purpose**: Field sales and delivery staff cash/cheque collection register.
-* **How It Works**:
-  - Field personnel collect payments from hospitals, surgeons, or patients for implant billing.
-  - Records payment mode (`cash`, `cheque`, `neft-rtgs`), instrument reference, and amount.
-  - Tracks handover status and routes collections above threshold limits to managerial approval before posting to Tally receipt vouchers.
-
-### Module 15: TallyPrime Integration (`/tally/*`)
+### Module 14: TallyPrime Integration (`/tally/*`)
 * **Permission Area**: `tally:view`, `tally:create`, `tally:edit`
 * **Purpose**: Bi-directional communication with local TallyPrime XML Server (Port 9000).
 * **Comprises 5 Synchronisation Views**:
-  1. **Sync Dashboard (`/tally`)**: Real-time health monitor displaying online/offline status, endpoint URL, and success/fail counts for each company.
+  1. **Sync Dashboard (`/tally`)**: Real-time health monitor displaying online/offline status, endpoint URL, and success/fail counts for each company (`JSM`, `JSS`, `JSP`).
   2. **Pending Sync (`/tally/pending`)**: Queue of outbound vouchers waiting to be transmitted.
   3. **Successful Sync (`/tally/successful`)**: Completed Daybook entries with Tally Master ID and voucher numbers.
   4. **Failed Sync (`/tally/failed`)**: Failed transmissions with error messages, an interactive XML payload viewer, and a live **Retry Sync** action.
   5. **Sync History (`/tally/history`)**: Chronological audit trail of all synchronization attempts.
 
-### Module 16: Reports & Analytics (`/reports/*`)
+### Module 15: Reports & Analytics (`/reports/*`)
 * **Permission Area**: `reports:view`, `reports:export`
 * **Purpose**: Strategic valuation, regulatory compliance, and operational reconciliation.
 * **Features 5 Comprehensive Reports**:
@@ -285,7 +318,7 @@ The platform is structured into **8 functional areas** comprising **17 core modu
   4. **Returns Reports (`/reports/returns`)**: Analysis of return rates and root-cause inspection (standby unconsumed vs. defect).
   5. **Movement Reports (`/reports/movements`)**: Immutable chronological inventory ledger for statutory audit compliance.
 
-### Module 17: System & Security (`/system/*`)
+### Module 16: System & Security (`/system/*`)
 * **Permission Area**: `system:view`, `system:edit`
 * **Purpose**: Platform maintenance, audit surveillance, and backend integration tuning.
 * **Features**:
@@ -308,21 +341,22 @@ sequenceDiagram
 
     Hospital->>Coordinator: Request surgery implants (e.g., Hip Stem Sizes 3, 4, 5)
     Coordinator->>Coordinator: Create Requisition (RQ-2026-XXXX)
-    Coordinator->>Store: Generate Delivery Challan (DC-2026-XXXX)
-    Store->>Store: Pick & Pack verified sterile batches
+    Coordinator->>Store: Generate Delivery Challan (DC-2026-XXXX)<br/>(Mandatory Patient Name & Hospital MRN/GRN)
+    Store->>Store: Pick & Pack verified sterile batches (Barcode Scan)
     Store->>Delivery: Handover package with Challan
     Delivery->>Hospital: Deliver implants to OT buffer
     Hospital->>Delivery: Acknowledge Challan receipt
     
     Note over Surgeon: Surgery Performed:<br/>Size 4 implanted (Consumed)<br/>Sizes 3 & 5 unconsumed (Standby)
     
-    Hospital->>Delivery: Handover standby implants for return
-    Delivery->>Store: Return unconsumed units (RTN-2026-XXXX)
-    Store->>Store: Inspect sterile seal integrity & restock
+    Note over Hospital,Store: Direct hospital-to-hospital transfer is strictly prohibited.<br/>Unused standby items must return to company godown.
     
-    Hospital->>Coordinator: Usage Confirmation (UC-2026-XXXX) for Size 4
+    Hospital->>Delivery: Handover standby implants for return (RTN-2026-XXXX)
+    Delivery->>Store: Physical return delivered to Company Godown (received-at-godown)
+    Store->>Store: Sterile Packaging Quality Inspection:<br/>• Intact Blister -> Restock to Godown Inventory<br/>• Damaged / Opened -> Route to Quarantine (Reason logged)
+    
+    Hospital->>Coordinator: Usage Confirmation (UC-2026-XXXX) for Size 4<br/>(Auto-linked to Patient Name & MRN/GRN)
     Coordinator->>Accounts: Generate Billing Record (INV-2026-XXXX)
-    Accounts->>Accounts: Managerial Approval (if required)
     Accounts->>Tally: Sync Sales Voucher to TallyPrime via XML Port 9000
     Tally-->>Accounts: Return Tally Master ID (Sync Success)
 ```
@@ -346,7 +380,6 @@ sequenceDiagram
 | `inventory` | Inventory Management | ✅ | ✅ | ✅ | ✅ | — | ✅ |
 | `hospital-transactions` | Surgery Consignments | ✅ | ✅ | ✅ | ✅ | — | ✅ |
 | `approvals` | Management Authorizations | ✅ | — | — | — | ✅ | ✅ |
-| `cash-collection` | Field Cash Collections | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | `tally` | TallyPrime Integration | ✅ | ✅ | ✅ | — | — | ✅ |
 | `reports` | Reports & Analytics | ✅ | — | — | — | — | ✅ |
 | `system` | System Audit & Settings | ✅ | — | ✅ | — | — | ✅ |
@@ -377,17 +410,16 @@ JSM-Inventory-Consignment-Management-System/
 │   │   ├── reports.api.ts       # Analytical aggregation services
 │   │   └── mock/                # Rich mock data mirroring forthcoming FastAPI models
 │   ├── components/              # Shared UI components
-│   │   ├── access-management/   # Users and Roles management screens
+│   │   ├── access-management/   # Users and Roles management screens (Super Admin only)
 │   │   ├── common/              # Logo, status badges, empty states
 │   │   ├── layout/              # AppSidebar, Topbar, Navigation configuration
 │   │   └── ui/                  # Radix UI + shadcn primitive components
 │   ├── features/                # Domain-specific feature modules
-│   │   ├── approvals/           # Managerial authorization center
-│   │   ├── cash-collection/     # Payment collection register
+│   │   ├── approvals/           # Managerial authorization center (transfers, returns, write-offs)
 │   │   ├── hospital-transactions/# Requisitions, deliveries, returns, usage, billing
 │   │   ├── inventory/           # Stock, receipts, transfers, barcode, damaged
 │   │   ├── masters/             # Product, batch, hospital, doctor registers
-│   │   ├── organisation/        # Multi-company hub and godown setup
+│   │   ├── organisation/        # Multi-company hub and Kerala godown setup
 │   │   ├── reports/             # Analytical report pages
 │   │   ├── system/              # Audit log viewer and system settings
 │   │   └── tally-integration/   # Health dashboard, queues and failed XML editor
@@ -399,9 +431,9 @@ JSM-Inventory-Consignment-Management-System/
 │   ├── routes/                  # TanStack Start file-based routing
 │   │   ├── __root.tsx           # Application HTML shell, head meta, font loaders
 │   │   ├── index.tsx            # Login page with demo credentials
-│   │   └── _authenticated/      # Layout wrapper protecting all 35 inner routes
+│   │   └── _authenticated/      # Layout wrapper protecting all 34 inner routes
 │   ├── test/                    # Automated testing suite
-│   │   ├── app-routing.test.tsx # 36 Vitest routing integration tests
+│   │   ├── app-routing.test.tsx # 35 Vitest routing integration tests
 │   │   └── setup.ts             # Test environment configuration
 │   ├── routeTree.gen.ts         # TanStack router auto-generated route tree
 │   ├── styles.css               # Global CSS, Tailwind v4 theme variables
@@ -440,7 +472,7 @@ npm run dev
 # Run strict TypeScript validation (Must return 0 errors)
 npx tsc --noEmit
 
-# Run automated Vitest test suite (All 36 tests must pass)
+# Run automated Vitest test suite (All 35 tests must pass)
 npm run test
 
 # Compile production client bundle & SSR server
@@ -455,8 +487,11 @@ The application includes pre-configured credentials representing real-world oper
 
 | Role | Email | Password | Allowed Scope | Key Capabilities |
 | :--- | :--- | :--- | :--- | :--- |
-| **Super Admin** | `superadmin@jsm.local` | `Jsm@2026` | All 3 Companies, All Branches | Full wildcard `*` permissions; user and role provisioning, audit review, Tally reconfiguration. |
-| **Store Keeper** | `storekeeper@jsm.local` | `Jsm@2026` | Central Warehouse, TVM | Daily stock receipts (GRN), inter-godown transfers, barcode verification, packing challans, damage logging. |
+| **Super Admin** | `superadmin@jsm.local` | `Jsm@2026` | All 3 Companies, All Godowns | Full wildcard `*` permissions; user & role provisioning, statewide audit review, Tally reconfiguration. |
+| **Store Keeper** | `storekeeper@jsm.local` | `Jsm@2026` | Central Warehouse (`WH-TVM-01`) | Daily stock receipts (GRN), transfer packing & dispatch, barcode verification, packing challans, damage logging. |
+| **Logistics Lead** | `logistics@jsm.local` | `Jsm@2026` | Trivandrum Central (`WH-TVM-01`, `WH-TVM-02`) | Kerala statewide stock movement approvals, delivery allocation, and consignment returns tracking. |
+| **Ernakulam Incharge**| `ernakulam@jsm.local` | `Jsm@2026` | Ernakulam Hub (`WH-EKM-01`) | Central Kerala implant transfers, local OT deliveries, hospital returns intake. |
+| **Calicut Officer** | `calicut@jsm.local` | `Jsm@2026` | Calicut Depot (`WH-CLT-01`) | North Kerala consignment fulfillment, batch verification, sterile inspection. |
 
 ---
 
@@ -484,11 +519,14 @@ When transitioning from the mock layer to the production FastAPI backend:
 
 | Date | Version / Milestone | Summary of Changes | Affected Modules / Files |
 | :--- | :--- | :--- | :--- |
+| **2026-11-10** | **Comprehensive Frontend Audit & Kerala Operations** | Implemented Phase 1 Kerala-only 4-godown rollout (`WH-TVM-01`, `WH-TVM-02`, `WH-EKM-01`, `WH-CLT-01`), BLR/HYD exclusion, Super Admin exclusive user & role provisioning, multi-company and product category scoping (`Trauma`, `TTK`, `S&A`), stock transfer approvals with mandatory rejection reason, DC mandatory Patient Name & MRN/GRN with barcode scanning simulation, multi-stage returns with godown receipt and sterile pack inspection, and operational dashboard widgets. | `src/api/*`, `src/features/*`, `src/components/*`, `src/routes/*`, `context.md` |
+| **2026-11-10** | **Cash Collection Module Removal** | Completely removed field cash collection module, routes (`/cash-collection`), forms, approval categories, and reports per business requirement that all financial transactions remain strictly in TallyPrime. | `src/routes/_authenticated/cash-collection.tsx`, `src/features/cash-collection/*`, `src/api/cash-collection.api.ts`, `src/components/layout/*`, `context.md` |
 | **2026-11-10** | **Docs & Policy Enforcement** | Established continuous documentation rule in `AGENTS.md` and added Maintenance Policy & Changelog in `context.md`. | `AGENTS.md`, `context.md` |
 | **2026-11-10** | **Comprehensive Context Guide** | Authored initial comprehensive `context.md` covering domain architecture, all 17 modules, 36 routes, surgery consignment workflows, RBAC matrix, and development guides. | `context.md` |
 | **2026-11-09** | **UI Styling & Brand Favicon** | Removed white card background behind logo on login hero banner; replaced `+` cross icon with official `jsm-logo.png` in `/favicon.svg`, `/favicon.png`, and `/favicon.ico`. | `src/routes/index.tsx`, `src/routes/__root.tsx`, `public/*` |
 | **2026-11-09** | **Vite React Fast Refresh Fix** | Added `@vitejs/plugin-react` (`viteReact()`) and React dependency deduplication to resolve `/@react-refresh` dev mode runtime requirement. | `vite.config.ts` |
 | **2026-11-09** | **Third-Party Telemetry Decoupling** | Eradicated all external vendor directories (`.lovable/`), error reporting telemetry (`lovable-error-reporting.ts`), wrapper dependencies (`@lovable.dev/vite-tanstack-config`), and asset proxy links. Saved official JSM brand logo locally. | `.lovable/`, `src/lib/*`, `package.json`, `bun.lock`, `bunfig.toml`, `vite.config.ts` |
 | **2026-11-06** | **Initial Platform Build** | Initial delivery of 17 modules, 35 authenticated routes, multi-company hierarchy, Tally integration UI, and Vitest test suite. | `src/*`, `public/*` |
+
 
 

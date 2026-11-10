@@ -16,7 +16,8 @@ import {
 import { getUsers, createUser, setUserActive, updateUser } from "@/api/users.api";
 import type { ManagedUser } from "@/api/mock/access";
 import { getRoles } from "@/api/roles.api";
-import { mockCompanies, mockBranches } from "@/api/mock/organisation";
+import { productCategoryEntities } from "@/api/mock/access";
+import { mockCompanies, mockBranches, mockStockLocations } from "@/api/mock/organisation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -55,6 +56,8 @@ const userSchema = z.object({
   roleName: z.string().min(1, "Choose a role."),
   companyIds: z.array(z.string()).min(1, "Select at least one permitted Tally company."),
   branchIds: z.array(z.string()).min(1, "Select at least one assigned branch/location."),
+  assignedProductCategories: z.array(z.string()).optional(),
+  assignedGodownIds: z.array(z.string()).optional(),
 });
 
 type UserFormValues = z.infer<typeof userSchema>;
@@ -64,14 +67,17 @@ export function UsersPage() {
   const [search, setSearch] = useState("");
   const [companyFilter, setCompanyFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [editing, setEditing] = useState<ManagedUser | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  const canCreate = hasPermission("users", "create");
-  const canEdit = hasPermission("users", "edit");
-  const canDelete = hasPermission("users", "delete");
   const currentUser = getAuthUser();
+  const isSuperAdmin =
+    currentUser?.roleName === "Super Admin" || (currentUser?.permissions.includes("*") ?? false);
+  const canCreate = isSuperAdmin;
+  const canEdit = isSuperAdmin;
+  const canDelete = isSuperAdmin;
 
   const usersQuery = useQuery({ queryKey: ["managed-users"], queryFn: getUsers });
   const rolesQuery = useQuery({ queryKey: ["access-roles"], queryFn: getRoles });
@@ -85,6 +91,8 @@ export function UsersPage() {
       roleName: "",
       companyIds: ["comp-jsm"],
       branchIds: ["br-tvm-central"],
+      assignedProductCategories: ["Trauma"],
+      assignedGodownIds: ["loc-main-godown"],
     },
   });
 
@@ -99,6 +107,14 @@ export function UsersPage() {
         editing?.companyIds && editing.companyIds.length > 0 ? editing.companyIds : ["comp-jsm"],
       branchIds:
         editing?.branchIds && editing.branchIds.length > 0 ? editing.branchIds : ["br-tvm-central"],
+      assignedProductCategories:
+        editing?.assignedProductCategories && editing.assignedProductCategories.length > 0
+          ? editing.assignedProductCategories
+          : ["Trauma"],
+      assignedGodownIds:
+        editing?.assignedGodownIds && editing.assignedGodownIds.length > 0
+          ? editing.assignedGodownIds
+          : ["loc-main-godown"],
     });
   }, [editing, formOpen, form, rolesQuery.data]);
 
@@ -106,7 +122,17 @@ export function UsersPage() {
 
   const saveMutation = useMutation({
     mutationFn: async (values: UserFormValues) => {
-      if (editing) return updateUser(editing.id, values);
+      if (editing) {
+        return updateUser(editing.id, {
+          name: values.name,
+          email: values.email,
+          roleName: values.roleName,
+          companyIds: values.companyIds,
+          branchIds: values.branchIds,
+          assignedProductCategories: values.assignedProductCategories ?? [],
+          assignedGodownIds: values.assignedGodownIds ?? [],
+        });
+      }
       if (!values.password || values.password.length < 8) {
         throw new Error("Use a password with at least 8 characters.");
       }
@@ -117,6 +143,8 @@ export function UsersPage() {
         roleName: values.roleName,
         companyIds: values.companyIds,
         branchIds: values.branchIds,
+        assignedProductCategories: values.assignedProductCategories ?? [],
+        assignedGodownIds: values.assignedGodownIds ?? [],
       });
     },
     onSuccess: async () => {
@@ -146,12 +174,17 @@ export function UsersPage() {
       const matchesCompany =
         companyFilter === "all" || (user.companyIds && user.companyIds.includes(companyFilter));
       const matchesRole = roleFilter === "all" || user.roleName === roleFilter;
-      return matchesSearch && matchesCompany && matchesRole;
+      const matchesCategory =
+        categoryFilter === "all" ||
+        (user.assignedProductCategories && user.assignedProductCategories.includes(categoryFilter));
+      return matchesSearch && matchesCompany && matchesRole && matchesCategory;
     });
-  }, [search, companyFilter, roleFilter, usersQuery.data]);
+  }, [search, companyFilter, roleFilter, categoryFilter, usersQuery.data]);
 
   const selectedCompanyIds = form.watch("companyIds") ?? [];
   const selectedBranchIds = form.watch("branchIds") ?? [];
+  const selectedProductCategories = form.watch("assignedProductCategories") ?? [];
+  const selectedGodownIds = form.watch("assignedGodownIds") ?? [];
 
   const toggleCompany = (companyId: string, checked: boolean) => {
     const next = checked
@@ -165,6 +198,20 @@ export function UsersPage() {
       ? [...selectedBranchIds, branchId]
       : selectedBranchIds.filter((id) => id !== branchId);
     form.setValue("branchIds", next, { shouldValidate: true });
+  };
+
+  const toggleProductCategory = (category: string, checked: boolean) => {
+    const next = checked
+      ? [...selectedProductCategories, category]
+      : selectedProductCategories.filter((c) => c !== category);
+    form.setValue("assignedProductCategories", next, { shouldValidate: true });
+  };
+
+  const toggleGodown = (godownId: string, checked: boolean) => {
+    const next = checked
+      ? [...selectedGodownIds, godownId]
+      : selectedGodownIds.filter((id) => id !== godownId);
+    form.setValue("assignedGodownIds", next, { shouldValidate: true });
   };
 
   if (!hasPermission("users", "view")) return <NoAccess />;
@@ -196,6 +243,15 @@ export function UsersPage() {
         <p role="status" className="text-sm font-medium text-success">
           {feedback}
         </p>
+      )}
+
+      {!isSuperAdmin && (
+        <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+          <p className="font-semibold">Super Admin Exclusive Control</p>
+          <p className="mt-0.5 text-warning/90">
+            Staff creation, company allocation, product category access, and godown assignments are restricted strictly to Super Admin.
+          </p>
+        </div>
       )}
       {saveMutation.error && (
         <p role="alert" className="text-sm text-destructive">
@@ -260,6 +316,19 @@ export function UsersPage() {
                 ))}
               </SelectContent>
             </Select>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger className="w-44">
+                <SelectValue placeholder="Category filter" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Categories</SelectItem>
+                {productCategoryEntities.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
@@ -278,7 +347,8 @@ export function UsersPage() {
                   <TableHead>Staff member</TableHead>
                   <TableHead>Role</TableHead>
                   <TableHead>Tally Companies</TableHead>
-                  <TableHead>Assigned Branches</TableHead>
+                  <TableHead>Product Category Access</TableHead>
+                  <TableHead>Assigned Kerala Godowns</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -288,8 +358,8 @@ export function UsersPage() {
                   const userCompanies = (user.companyIds ?? []).map((id) =>
                     mockCompanies.find((c) => c.id === id),
                   );
-                  const userBranches = (user.branchIds ?? []).map((id) =>
-                    mockBranches.find((b) => b.id === id),
+                  const userGodowns = (user.assignedGodownIds ?? []).map((id) =>
+                    mockStockLocations.find((l) => l.id === id),
                   );
 
                   return (
@@ -332,16 +402,33 @@ export function UsersPage() {
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
-                          {userBranches.length > 0 ? (
-                            userBranches.map((b) =>
-                              b ? (
-                                <Badge key={b.id} variant="outline" className="text-[11px]">
-                                  {b.city}
+                          {(user.assignedProductCategories ?? []).length > 0 ? (
+                            (user.assignedProductCategories ?? []).map((cat) => (
+                              <Badge
+                                key={cat}
+                                variant="outline"
+                                className="border-primary/30 bg-primary/10 text-primary text-[11px]"
+                              >
+                                {cat}
+                              </Badge>
+                            ))
+                          ) : (
+                            <span className="text-xs text-muted-foreground">None</span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap gap-1">
+                          {userGodowns.length > 0 ? (
+                            userGodowns.map((g) =>
+                              g ? (
+                                <Badge key={g.id} variant="outline" className="text-[11px]">
+                                  {g.code} ({g.name.replace(" Godown", "")})
                                 </Badge>
                               ) : null,
                             )
                           ) : (
-                            <span className="text-xs text-muted-foreground">All branches</span>
+                            <span className="text-xs text-muted-foreground">All godowns</span>
                           )}
                         </div>
                       </TableCell>
@@ -543,6 +630,58 @@ export function UsersPage() {
               {form.formState.errors.branchIds && (
                 <FieldError>{form.formState.errors.branchIds.message}</FieldError>
               )}
+            </div>
+
+            {/* Product Category / Entity Access */}
+            <div className="space-y-2 rounded-xl border border-border p-3">
+              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Product Category / Entity Scopes
+              </Label>
+              <div className="mt-1.5 space-y-2">
+                {productCategoryEntities.map((cat) => (
+                  <label
+                    key={cat.id}
+                    className="flex cursor-pointer items-start gap-2.5 text-sm font-medium text-foreground"
+                  >
+                    <Checkbox
+                      checked={selectedProductCategories.includes(cat.id)}
+                      onCheckedChange={(checked) => toggleProductCategory(cat.id, checked === true)}
+                    />
+                    <div>
+                      <span>{cat.label}</span>
+                      <p className="text-xs font-normal text-muted-foreground">
+                        {cat.description}
+                      </p>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* Assigned Godowns */}
+            <div className="space-y-2 rounded-xl border border-border p-3">
+              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Assigned Kerala Godowns
+              </Label>
+              <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
+                {mockStockLocations
+                  .filter((l) => l.active && l.type !== "hospital-consignment")
+                  .map((loc) => (
+                    <label
+                      key={loc.id}
+                      className="flex cursor-pointer items-start gap-2 text-xs font-medium text-foreground"
+                    >
+                      <Checkbox
+                        checked={selectedGodownIds.includes(loc.id)}
+                        onCheckedChange={(checked) => toggleGodown(loc.id, checked === true)}
+                      />
+                      <div>
+                        <span>{loc.name}</span>
+                        <p className="font-mono text-[10px] text-muted-foreground">{loc.code}</p>
+                      </div>
+                    </label>
+                  ))}
+              </div>
             </div>
 
             <DialogFooter>

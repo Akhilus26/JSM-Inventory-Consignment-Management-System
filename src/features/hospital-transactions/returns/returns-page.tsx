@@ -3,8 +3,23 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Calendar, CirclePlus, Eye, Plus, Search, ShieldAlert, Trash2, Undo2 } from "lucide-react";
-import { getReturns, createReturn, getDeliveries } from "@/api/hospital-transactions.api";
+import {
+  Calendar,
+  CirclePlus,
+  Eye,
+  Plus,
+  Search,
+  ShieldAlert,
+  Trash2,
+  Undo2,
+  CheckCircle2,
+  Clock,
+  Truck,
+  AlertTriangle,
+  PackageCheck,
+  PackageX,
+} from "lucide-react";
+import { getReturns, createReturn, updateReturnStatus, getDeliveries } from "@/api/hospital-transactions.api";
 import { getStockLocations } from "@/api/organisation.api";
 import { hasPermission, getAuthUser } from "@/lib/auth-store";
 import { Badge } from "@/components/ui/badge";
@@ -59,6 +74,9 @@ export function ReturnsPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [inspectModal, setInspectModal] = useState<HospitalReturn | null>(null);
+  const [packagingCondition, setPackagingCondition] = useState<"intact" | "compromised" | "opened">("intact");
+  const [inspectionNotes, setInspectionNotes] = useState("");
   const [detailsModal, setDetailsModal] = useState<HospitalReturn | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -115,6 +133,12 @@ export function ReturnsPage() {
       if (!selectedChallan) throw new Error("Challan not found.");
       const loc = locationsQuery.data?.find((l) => l.id === values.destinationLocationId);
 
+      if (loc?.type === "hospital-consignment") {
+        throw new Error(
+          "Direct hospital-to-hospital return is prohibited. Unused stock must be returned to a company godown.",
+        );
+      }
+
       return createReturn({
         challanNumber: values.challanNumber,
         hospitalId: selectedChallan.hospitalId,
@@ -125,24 +149,53 @@ export function ReturnsPage() {
         companyName: selectedChallan.companyName,
         returnDate: values.returnDate,
         receivedBy: currentUser?.name ?? "Staff",
-        status: "verified",
+        status: "pending-pickup",
         notes: values.notes,
         items: values.items,
       });
     },
     onSuccess: (res) => {
       setModalOpen(false);
-      setFeedback(`Return receipt ${res.returnNumber} verified and restocked.`);
+      setFeedback(`Return request ${res.returnNumber} created (Pending Pickup). Quality inspection required upon godown arrival before restock.`);
       queryClient.invalidateQueries({ queryKey: ["returns"] });
       queryClient.invalidateQueries({ queryKey: ["stock-overview"] });
     },
   });
 
+  const statusMutation = useMutation({
+    mutationFn: async ({
+      id,
+      status,
+      details,
+    }: {
+      id: string;
+      status: HospitalReturn["status"];
+      details?: {
+        packagingCondition?: HospitalReturn["packagingCondition"];
+        inspectionNotes?: string;
+        inspectedBy?: string;
+      };
+    }) => {
+      return updateReturnStatus(id, status, details);
+    },
+    onSuccess: (updated) => {
+      setFeedback(`Return ${updated.returnNumber} updated to status "${updated.status}".`);
+      setInspectModal(null);
+      setInspectionNotes("");
+      queryClient.invalidateQueries({ queryKey: ["returns"] });
+      queryClient.invalidateQueries({ queryKey: ["stock-overview"] });
+    },
+    onError: (err: Error) => {
+      setFeedback(`Status update error: ${err.message}`);
+    },
+  });
+
   const openCreate = () => {
     const firstChallan = deliveriesQuery.data?.[0];
+    const defaultGodown = locationsQuery.data?.find((l) => l.active && l.type !== "hospital-consignment");
     form.reset({
       challanNumber: firstChallan?.challanNumber ?? "",
-      destinationLocationId: locationsQuery.data?.[0]?.id ?? "",
+      destinationLocationId: defaultGodown?.id ?? "",
       returnDate: new Date().toISOString().slice(0, 10),
       notes: "",
       items:
@@ -252,22 +305,64 @@ export function ReturnsPage() {
                         {ret.items.reduce((acc, i) => acc + i.quantity, 0)} units)
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant="outline"
-                          className="border-success/30 bg-success/10 text-success"
-                        >
-                          Verified &amp; Restocked
-                        </Badge>
+                        {ret.status === "pending-pickup" && (
+                          <Badge variant="outline" className="border-warning/30 bg-warning/10 text-warning gap-1">
+                            <Clock className="size-3" /> Pending Pickup
+                          </Badge>
+                        )}
+                        {ret.status === "received-at-godown" && (
+                          <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary gap-1">
+                            <Truck className="size-3" /> Received · Awaiting Inspection
+                          </Badge>
+                        )}
+                        {ret.status === "inspected-and-approved" && (
+                          <Badge variant="outline" className="border-success/30 bg-success/10 text-success gap-1">
+                            <CheckCircle2 className="size-3" /> Restocked &amp; Approved
+                          </Badge>
+                        )}
+                        {ret.status === "quarantined" && (
+                          <Badge variant="outline" className="border-destructive/30 bg-destructive/10 text-destructive gap-1" title={ret.inspectionNotes}>
+                            <AlertTriangle className="size-3" /> Quarantined
+                          </Badge>
+                        )}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setDetailsModal(ret)}
-                          title="View Return Details"
-                        >
-                          <Eye className="size-4" />
-                        </Button>
+                        <div className="flex items-center justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setDetailsModal(ret)}
+                            title="View Return Details"
+                          >
+                            <Eye className="size-4" />
+                          </Button>
+                          {ret.status === "pending-pickup" && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-8 gap-1 border-primary/30 text-primary"
+                              onClick={() => statusMutation.mutate({ id: ret.id, status: "received-at-godown" })}
+                              disabled={statusMutation.isPending}
+                            >
+                              <Truck className="size-3" /> Receive at Godown
+                            </Button>
+                          )}
+                          {ret.status === "received-at-godown" && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-8 gap-1 border-warning/40 bg-warning/5 text-warning hover:bg-warning/15"
+                              onClick={() => {
+                                setInspectModal(ret);
+                                setPackagingCondition("intact");
+                                setInspectionNotes("");
+                              }}
+                              disabled={statusMutation.isPending}
+                            >
+                              <PackageCheck className="size-3" /> Inspect &amp; Verify
+                            </Button>
+                          )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -322,11 +417,13 @@ export function ReturnsPage() {
                     <SelectValue placeholder="Select Destination Godown" />
                   </SelectTrigger>
                   <SelectContent>
-                    {(locationsQuery.data ?? []).map((l) => (
-                      <SelectItem key={l.id} value={l.id}>
-                        {l.name}
-                      </SelectItem>
-                    ))}
+                    {(locationsQuery.data ?? [])
+                      .filter((l) => l.active && l.type !== "hospital-consignment")
+                      .map((l) => (
+                        <SelectItem key={l.id} value={l.id}>
+                          {l.name} ({l.code})
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -358,7 +455,7 @@ export function ReturnsPage() {
                   </div>
 
                   <div className="sm:col-span-3 space-y-1">
-                    <Label className="text-[11px]">Condition</Label>
+                    <Label className="text-[11px]">Condition Reported</Label>
                     <Select
                       value={form.watch(`items.${index}.condition`)}
                       onValueChange={(val: any) => form.setValue(`items.${index}.condition`, val)}
@@ -367,8 +464,8 @@ export function ReturnsPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="good">Good (Restock)</SelectItem>
-                        <SelectItem value="damaged">Damaged Seal</SelectItem>
+                        <SelectItem value="good">Intact Sterile Blister</SelectItem>
+                        <SelectItem value="damaged">Damaged / Unsealed</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -404,25 +501,144 @@ export function ReturnsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="ret-notes">Inspection Notes</Label>
+              <Label htmlFor="ret-notes">Return Notes</Label>
               <Input
                 id="ret-notes"
-                placeholder="Remarks on sterile blister condition or return reason"
+                placeholder="Remarks on courier, reason for standby return, or initial packaging observations"
                 {...form.register("notes")}
               />
             </div>
+
+            <p className="text-xs text-muted-foreground">
+              Note: Unused products will be recorded as <strong>Pending Pickup</strong>. Items are only restored to available godown inventory after physical arrival and quality inspection clearance.
+            </p>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
                 Cancel
               </Button>
               <Button type="submit" disabled={saveMutation.isPending || fields.length === 0}>
-                {saveMutation.isPending ? "Restocking…" : "Confirm & Restock Items"}
+                {saveMutation.isPending ? "Creating Return…" : "Create Return Request"}
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Sterile Packaging & Quality Inspection Dialog */}
+      {inspectModal && (
+        <Dialog open={!!inspectModal} onOpenChange={() => setInspectModal(null)}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <PackageCheck className="size-5 text-primary" /> Physical Inspection &amp; Restock
+              </DialogTitle>
+              <DialogDescription>
+                Examine sterile barrier for return {inspectModal.returnNumber} from{" "}
+                {inspectModal.hospitalName}.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-2 text-sm">
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Sterile Packaging Condition
+                </Label>
+                <div className="space-y-2 rounded-xl border border-border p-3">
+                  <label className="flex cursor-pointer items-start gap-2 text-xs">
+                    <input
+                      type="radio"
+                      name="packagingCondition"
+                      value="intact"
+                      checked={packagingCondition === "intact"}
+                      onChange={() => setPackagingCondition("intact")}
+                      className="mt-0.5"
+                    />
+                    <div>
+                      <strong className="text-foreground">Intact &amp; Sealed (Approved for Restock)</strong>
+                      <p className="text-muted-foreground">
+                        Sterile barrier is fully intact, un-punctured, and barcode verified.
+                      </p>
+                    </div>
+                  </label>
+                  <label className="flex cursor-pointer items-start gap-2 text-xs">
+                    <input
+                      type="radio"
+                      name="packagingCondition"
+                      value="compromised"
+                      checked={packagingCondition === "compromised"}
+                      onChange={() => setPackagingCondition("compromised")}
+                      className="mt-0.5"
+                    />
+                    <div>
+                      <strong className="text-destructive">Compromised / Damaged (Route to Quarantine)</strong>
+                      <p className="text-muted-foreground">
+                        Packaging punctured, dented, or contaminated. Must not be returned to active inventory.
+                      </p>
+                    </div>
+                  </label>
+                  <label className="flex cursor-pointer items-start gap-2 text-xs">
+                    <input
+                      type="radio"
+                      name="packagingCondition"
+                      value="opened"
+                      checked={packagingCondition === "opened"}
+                      onChange={() => setPackagingCondition("opened")}
+                      className="mt-0.5"
+                    />
+                    <div>
+                      <strong className="text-warning">Tamper Seal Opened (Route to Quarantine)</strong>
+                      <p className="text-muted-foreground">
+                        Outer packaging opened or unsealed intraoperatively. Requires management review.
+                      </p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="insp-notes">Inspection Remarks</Label>
+                <Input
+                  id="insp-notes"
+                  value={inspectionNotes}
+                  onChange={(e) => setInspectionNotes(e.target.value)}
+                  placeholder="e.g. Blister integrity verified; lot matches DC"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setInspectModal(null)}>
+                Cancel
+              </Button>
+              <Button
+                disabled={statusMutation.isPending}
+                onClick={() => {
+                  const targetStatus: HospitalReturn["status"] =
+                    packagingCondition === "intact" ? "inspected-and-approved" : "quarantined";
+                  statusMutation.mutate({
+                    id: inspectModal.id,
+                    status: targetStatus,
+                    details: {
+                      packagingCondition,
+                      inspectionNotes:
+                        inspectionNotes ||
+                        (packagingCondition === "intact"
+                          ? "Sterile blister verified intact"
+                          : "Packaging compromised; routed to quarantine"),
+                      inspectedBy: currentUser?.name ?? "Quality Inspector",
+                    },
+                  });
+                }}
+              >
+                {statusMutation.isPending
+                  ? "Updating…"
+                  : packagingCondition === "intact"
+                    ? "Approve & Restock to Godown"
+                    : "Confirm & Move to Quarantine"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
 
       {/* Details View Modal */}
       {detailsModal && (
@@ -450,6 +666,26 @@ export function ReturnsPage() {
                     {detailsModal.destinationLocationName}
                   </p>
                 </div>
+                <div>
+                  <span className="text-muted-foreground">Current Status:</span>
+                  <p className="font-semibold uppercase tracking-wider text-primary">
+                    {detailsModal.status}
+                  </p>
+                </div>
+                {detailsModal.packagingCondition && (
+                  <div className="col-span-2 rounded border border-border p-2">
+                    <span className="text-muted-foreground">Packaging Inspection: </span>
+                    <strong className="text-foreground capitalize">{detailsModal.packagingCondition}</strong>
+                    {detailsModal.inspectedBy && (
+                      <span className="text-muted-foreground">
+                        {" "}· Inspected by {detailsModal.inspectedBy} ({detailsModal.inspectedAt})
+                      </span>
+                    )}
+                    {detailsModal.inspectionNotes && (
+                      <p className="mt-1 text-muted-foreground">{detailsModal.inspectionNotes}</p>
+                    )}
+                  </div>
+                )}
               </div>
               <div className="border-t border-border pt-2 space-y-1.5">
                 <p className="font-semibold text-xs text-foreground">Items Returned:</p>

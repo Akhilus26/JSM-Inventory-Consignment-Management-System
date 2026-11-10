@@ -40,12 +40,21 @@ export function StockOverviewPage() {
   const [companyFilter, setCompanyFilter] = useState("all");
   const [locationFilter, setLocationFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [categoryTab, setCategoryTab] = useState<"all" | "godowns" | "consignment" | "damaged">("all");
 
   const stockQuery = useQuery({ queryKey: ["stock-overview"], queryFn: () => getStockOverview() });
   const locationsQuery = useQuery({
     queryKey: ["stock-locations"],
     queryFn: () => getStockLocations(),
   });
+
+  const locationTypeMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const loc of locationsQuery.data ?? []) {
+      map.set(loc.id, loc.type);
+    }
+    return map;
+  }, [locationsQuery.data]);
 
   const filteredStock = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -59,9 +68,23 @@ export function StockOverviewPage() {
       const matchComp = companyFilter === "all" || item.companyId === companyFilter;
       const matchLoc = locationFilter === "all" || item.locationId === locationFilter;
       const matchStatus = statusFilter === "all" || item.status === statusFilter;
-      return matchSearch && matchComp && matchLoc && matchStatus;
+
+      const isConsignment =
+        locationTypeMap.get(item.locationId) === "hospital-consignment" ||
+        item.godown.toLowerCase().includes("consignment");
+
+      let matchCategory = true;
+      if (categoryTab === "godowns") {
+        matchCategory = !isConsignment;
+      } else if (categoryTab === "consignment") {
+        matchCategory = isConsignment;
+      } else if (categoryTab === "damaged") {
+        matchCategory = item.status === "damaged" || item.status === "expired";
+      }
+
+      return matchSearch && matchComp && matchLoc && matchStatus && matchCategory;
     });
-  }, [search, companyFilter, locationFilter, statusFilter, stockQuery.data]);
+  }, [search, companyFilter, locationFilter, statusFilter, categoryTab, locationTypeMap, stockQuery.data]);
 
   const totalUnits = useMemo(
     () => (stockQuery.data ?? []).reduce((acc, curr) => acc + curr.quantity, 0),
@@ -152,6 +175,42 @@ export function StockOverviewPage() {
 
       {/* Filters & Directory Table */}
       <div className="space-y-4">
+        {/* Category Scope Filter Buttons */}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant={categoryTab === "all" ? "default" : "outline"}
+            className="h-8 text-xs"
+            onClick={() => setCategoryTab("all")}
+          >
+            All Stock ({stockQuery.data?.length ?? 0})
+          </Button>
+          <Button
+            size="sm"
+            variant={categoryTab === "godowns" ? "default" : "outline"}
+            className="h-8 text-xs"
+            onClick={() => setCategoryTab("godowns")}
+          >
+            Company Godowns (Kerala)
+          </Button>
+          <Button
+            size="sm"
+            variant={categoryTab === "consignment" ? "default" : "outline"}
+            className="h-8 text-xs"
+            onClick={() => setCategoryTab("consignment")}
+          >
+            Hospital Consignment Shelves
+          </Button>
+          <Button
+            size="sm"
+            variant={categoryTab === "damaged" ? "default" : "outline"}
+            className="h-8 text-xs"
+            onClick={() => setCategoryTab("damaged")}
+          >
+            Damaged / Quarantined / Expired
+          </Button>
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
           <h2 className="text-base font-semibold text-foreground">Stock Matrix</h2>
           <div className="flex flex-wrap items-center gap-2">

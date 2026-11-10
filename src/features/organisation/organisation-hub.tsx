@@ -303,6 +303,22 @@ export function OrganisationHub() {
         </p>
       )}
 
+      {/* Kerala Rollout Scope Banner */}
+      <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm text-foreground">
+        <div className="flex items-start gap-3">
+          <Warehouse className="mt-0.5 size-5 shrink-0 text-primary" />
+          <div className="space-y-1">
+            <p className="font-semibold text-primary">Initial Rollout Scope — Kerala Operations Only</p>
+            <p className="text-xs text-muted-foreground">
+              Physical inventory operations are active across 4 Kerala godowns: Trivandrum (Central Godown &amp; Surgical Transit Godown), Ernakulam Hub Godown, and Calicut Depot Godown. Bangalore and Hyderabad are excluded from initial rollout.
+            </p>
+            <p className="text-xs text-muted-foreground/80">
+              Company-to-godown relationships are configurable below — companies, branches, and physical godowns are decoupled to support shared or dedicated consignment allocations.
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* KPI Overview */}
       <div className="grid gap-4 sm:grid-cols-3">
         <Card className="soft-shadow">
@@ -455,10 +471,10 @@ export function OrganisationHub() {
                           className={
                             loc.active
                               ? "border-success/30 bg-success/10 text-success"
-                              : "border-border bg-muted text-muted-foreground"
+                              : "border-warning/30 bg-warning/10 text-warning"
                           }
                         >
-                          {loc.active ? "Active" : "Inactive"}
+                          {loc.active ? "Active (Kerala)" : "Excluded from Rollout"}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
@@ -590,10 +606,10 @@ export function OrganisationHub() {
                           className={
                             branch.active
                               ? "border-success/30 bg-success/10 text-success"
-                              : "border-border bg-muted text-muted-foreground"
+                              : "border-warning/30 bg-warning/10 text-warning"
                           }
                         >
-                          {branch.active ? "Active" : "Inactive"}
+                          {branch.active ? "Active (Kerala)" : "Excluded from Rollout"}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">

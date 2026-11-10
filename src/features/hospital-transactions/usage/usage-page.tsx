@@ -137,7 +137,8 @@ export function UsagePage() {
         hospitalName: selectedChallan.hospitalName,
         doctorName: selectedChallan.doctorName,
         surgeryDate: values.surgeryDate,
-        patientReference: values.patientReference,
+        patientName: selectedChallan.patientName,
+        hospitalReferenceNumber: selectedChallan.hospitalReferenceNumber,
         companyId: selectedChallan.companyId,
         companyName: selectedChallan.companyName,
         confirmedBy: values.confirmedBy,
@@ -263,7 +264,7 @@ export function UsagePage() {
                   <TableHead>Challan Ref</TableHead>
                   <TableHead>Hospital</TableHead>
                   <TableHead>Operating Surgeon</TableHead>
-                  <TableHead>Patient / Tally Ref</TableHead>
+                  <TableHead>Patient &amp; MRN/GRN</TableHead>
                   <TableHead>Items Consumed</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -288,8 +289,11 @@ export function UsagePage() {
                         {rec.hospitalName}
                       </TableCell>
                       <TableCell className="text-sm text-foreground">{rec.doctorName}</TableCell>
-                      <TableCell className="font-mono text-xs text-muted-foreground">
-                        {rec.patientReference ?? "—"}
+                      <TableCell>
+                        <span className="font-semibold text-foreground text-xs">{rec.patientName || "—"}</span>
+                        <span className="block font-mono text-[11px] text-muted-foreground">
+                          {rec.hospitalReferenceNumber || "Ref: —"}
+                        </span>
                       </TableCell>
                       <TableCell className="font-medium text-xs">
                         {rec.items.reduce((acc, i) => acc + i.quantityUsed, 0)} used /{" "}
@@ -458,13 +462,13 @@ export function UsagePage() {
             <div className="space-y-3 py-2 text-sm">
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <span className="text-muted-foreground">Surgeon:</span>
-                  <p className="font-semibold text-foreground">{detailsModal.doctorName}</p>
+                  <span className="text-muted-foreground">Patient Name:</span>
+                  <p className="font-semibold text-foreground">{detailsModal.patientName || "—"}</p>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Patient Ref:</span>
+                  <span className="text-muted-foreground">Hospital Record (MRN/GRN):</span>
                   <p className="font-mono text-foreground">
-                    {detailsModal.patientReference ?? "—"}
+                    {detailsModal.hospitalReferenceNumber || "—"}
                   </p>
                 </div>
                 <div>

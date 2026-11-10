@@ -7,6 +7,7 @@ import {
   PackageX,
   Truck,
   Undo2,
+  Warehouse,
   Wrench,
 } from "lucide-react";
 import {
@@ -59,8 +60,10 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 const summaryPermissions: Record<string, string> = {
   products: "products",
   stock: "inventory",
+  consignment: "inventory",
+  "transfer-approvals": "approvals",
   "near-expiry": "inventory",
-  expired: "inventory",
+  quarantined: "inventory",
   deliveries: "hospital-transactions",
   returns: "hospital-transactions",
   tally: "tally",
@@ -242,6 +245,66 @@ function DashboardPage() {
           </Card>
         ) : null}
       </div>
+
+      {/* Kerala Godowns Operational Status */}
+      <Card className="soft-shadow">
+        <CardHeader className="pb-3 flex flex-row items-center justify-between">
+          <div>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Warehouse className="size-4 text-primary" /> Active Kerala Godown Operations
+            </CardTitle>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Live capacity and physical implant inventory distribution across Kerala rollout locations
+            </p>
+          </div>
+          <Badge variant="outline" className="border-primary/30 bg-primary/5 text-primary text-xs">
+            Kerala Rollout Active
+          </Badge>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-border p-3.5 bg-card">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-bold text-primary">WH-TVM-01</span>
+                <Badge variant="outline" className="text-[10px] border-success/30 text-success">Active</Badge>
+              </div>
+              <p className="mt-1 font-semibold text-foreground text-sm">Trivandrum Central</p>
+              <p className="text-xs text-muted-foreground">Primary logistics &amp; implant depot</p>
+              <p className="mt-2 text-xl font-extrabold text-foreground">1,840 <span className="text-xs font-normal text-muted-foreground">units</span></p>
+            </div>
+
+            <div className="rounded-xl border border-border p-3.5 bg-card">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-bold text-primary">WH-TVM-02</span>
+                <Badge variant="outline" className="text-[10px] border-success/30 text-success">Active</Badge>
+              </div>
+              <p className="mt-1 font-semibold text-foreground text-sm">Trivandrum Surgical Transit</p>
+              <p className="text-xs text-muted-foreground">Rapid intraoperative dispatch hub</p>
+              <p className="mt-2 text-xl font-extrabold text-foreground">420 <span className="text-xs font-normal text-muted-foreground">units</span></p>
+            </div>
+
+            <div className="rounded-xl border border-border p-3.5 bg-card">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-bold text-primary">WH-EKM-01</span>
+                <Badge variant="outline" className="text-[10px] border-success/30 text-success">Active</Badge>
+              </div>
+              <p className="mt-1 font-semibold text-foreground text-sm">Ernakulam Hub Godown</p>
+              <p className="text-xs text-muted-foreground">Central Kerala hospitals &amp; AIMS</p>
+              <p className="mt-2 text-xl font-extrabold text-foreground">890 <span className="text-xs font-normal text-muted-foreground">units</span></p>
+            </div>
+
+            <div className="rounded-xl border border-border p-3.5 bg-card">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-bold text-primary">WH-CLT-01</span>
+                <Badge variant="outline" className="text-[10px] border-success/30 text-success">Active</Badge>
+              </div>
+              <p className="mt-1 font-semibold text-foreground text-sm">Calicut Depot Godown</p>
+              <p className="text-xs text-muted-foreground">North Kerala hospitals &amp; BMH</p>
+              <p className="mt-2 text-xl font-extrabold text-foreground">422 <span className="text-xs font-normal text-muted-foreground">units</span></p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Recent movements */}
       <Card className="soft-shadow">

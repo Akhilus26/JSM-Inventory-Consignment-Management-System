@@ -4,6 +4,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
+  Barcode,
   Calendar,
   CheckCircle2,
   CirclePlus,
@@ -66,6 +67,8 @@ const deliverySchema = z.object({
   requisitionNumber: z.string().optional(),
   hospitalId: z.string().min(1, "Select hospital."),
   doctorId: z.string().min(1, "Select operating doctor."),
+  patientName: z.string().trim().min(2, "Enter patient name."),
+  hospitalReferenceNumber: z.string().trim().min(2, "Enter hospital reference / MRN / GRN."),
   surgeryDate: z.string().min(1, "Enter surgery date."),
   dispatchDate: z.string().min(1, "Enter dispatch date."),
   deliveryPerson: z.string().trim().min(2, "Enter delivery person name."),
@@ -101,6 +104,8 @@ export function DeliveriesPage() {
       requisitionNumber: "",
       hospitalId: "",
       doctorId: "",
+      patientName: "",
+      hospitalReferenceNumber: "",
       surgeryDate: new Date().toISOString().slice(0, 10),
       dispatchDate: new Date().toISOString().slice(0, 10),
       deliveryPerson: "Ramesh K.",
@@ -139,6 +144,8 @@ export function DeliveriesPage() {
         hospitalName: hosp?.name ?? "Hospital",
         doctorId: values.doctorId,
         doctorName: doc?.name ?? "Doctor",
+        patientName: values.patientName,
+        hospitalReferenceNumber: values.hospitalReferenceNumber,
         surgeryDate: values.surgeryDate,
         dispatchDate: values.dispatchDate,
         deliveryPerson: values.deliveryPerson,
@@ -172,6 +179,8 @@ export function DeliveriesPage() {
       requisitionNumber: requisitionsQuery.data?.[0]?.requisitionNumber ?? "",
       hospitalId: hospitalsQuery.data?.[0]?.id ?? "",
       doctorId: doctorsQuery.data?.[0]?.id ?? "",
+      patientName: "",
+      hospitalReferenceNumber: "",
       surgeryDate: new Date().toISOString().slice(0, 10),
       dispatchDate: new Date().toISOString().slice(0, 10),
       deliveryPerson: "Ramesh K.",
@@ -278,6 +287,7 @@ export function DeliveriesPage() {
                 <TableRow>
                   <TableHead>Challan #</TableHead>
                   <TableHead>Hospital</TableHead>
+                  <TableHead>Patient &amp; MRN/GRN</TableHead>
                   <TableHead>Operating Surgeon</TableHead>
                   <TableHead>Surgery Date</TableHead>
                   <TableHead>Items / Batches</TableHead>
@@ -292,7 +302,9 @@ export function DeliveriesPage() {
                     (d) =>
                       !search ||
                       d.challanNumber.toLowerCase().includes(search.toLowerCase()) ||
-                      d.hospitalName.toLowerCase().includes(search.toLowerCase()),
+                      d.hospitalName.toLowerCase().includes(search.toLowerCase()) ||
+                      d.patientName?.toLowerCase().includes(search.toLowerCase()) ||
+                      d.hospitalReferenceNumber?.toLowerCase().includes(search.toLowerCase()),
                   )
                   .map((del) => (
                     <TableRow key={del.id}>
@@ -303,6 +315,12 @@ export function DeliveriesPage() {
                         <span className="font-semibold text-foreground">{del.hospitalName}</span>
                         <span className="block text-xs text-muted-foreground">
                           {del.companyName}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <span className="font-semibold text-foreground">{del.patientName || "—"}</span>
+                        <span className="block font-mono text-xs text-muted-foreground">
+                          {del.hospitalReferenceNumber || "Ref: —"}
                         </span>
                       </TableCell>
                       <TableCell className="text-sm text-foreground">{del.doctorName}</TableCell>
@@ -405,6 +423,39 @@ export function DeliveriesPage() {
               </div>
             </div>
 
+            {/* Patient & Hospital Record Reference */}
+            <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-primary/20 bg-primary/5 p-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="del-patient" className="text-xs font-semibold text-primary">
+                  Patient Name *
+                </Label>
+                <Input
+                  id="del-patient"
+                  placeholder="e.g. Smt. Lakshmi Devi"
+                  {...form.register("patientName")}
+                />
+                {form.formState.errors.patientName && (
+                  <p className="text-xs text-destructive">{form.formState.errors.patientName.message}</p>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="del-ref" className="text-xs font-semibold text-primary">
+                  Hospital Reference / MRN / GRN # *
+                </Label>
+                <Input
+                  id="del-ref"
+                  placeholder="e.g. MRN-2026-9912 or IP-4401"
+                  {...form.register("hospitalReferenceNumber")}
+                />
+                {form.formState.errors.hospitalReferenceNumber && (
+                  <p className="text-xs text-destructive">{form.formState.errors.hospitalReferenceNumber.message}</p>
+                )}
+              </div>
+              <p className="col-span-full text-[11px] text-muted-foreground">
+                Mandatory non-clinical reference for hospital surgery traceability. Diagnostic or medical records are not stored.
+              </p>
+            </div>
+
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-2">
                 <Label htmlFor="del-date">Surgery Date</Label>
@@ -447,20 +498,44 @@ export function DeliveriesPage() {
                 <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Challan Batches Allocated
                 </Label>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    append({
-                      productId: productsQuery.data?.[0]?.id ?? "",
-                      batchNumber: batchesQuery.data?.[0]?.batchNumber ?? "",
-                      quantity: 1,
-                    })
-                  }
-                >
-                  <Plus className="mr-1 size-3" /> Add Item
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="gap-1 border-primary/30 text-primary"
+                    onClick={() => {
+                      const avail = (batchesQuery.data ?? []).filter((b) => b.quantity > 0);
+                      if (avail.length > 0) {
+                        const randomBatch = avail[Math.floor(Math.random() * avail.length)];
+                        if (randomBatch) {
+                          append({
+                            productId: randomBatch.productId,
+                            batchNumber: randomBatch.batchNumber,
+                            quantity: 1,
+                          });
+                          setFeedback(`Scanned barcode: Added batch ${randomBatch.batchNumber} (${randomBatch.productName}).`);
+                        }
+                      }
+                    }}
+                  >
+                    <Barcode className="size-3.5" /> Scan Barcode
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      append({
+                        productId: productsQuery.data?.[0]?.id ?? "",
+                        batchNumber: batchesQuery.data?.[0]?.batchNumber ?? "",
+                        quantity: 1,
+                      })
+                    }
+                  >
+                    <Plus className="mr-1 size-3" /> Add Item
+                  </Button>
+                </div>
               </div>
 
               {fields.map((field, index) => {
@@ -606,6 +681,16 @@ export function DeliveriesPage() {
             </DialogHeader>
             <div className="space-y-3 py-2 text-sm">
               <div className="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <span className="text-muted-foreground">Patient Name:</span>
+                  <p className="font-semibold text-foreground">{detailsModal.patientName || "—"}</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Hospital Record (MRN/GRN):</span>
+                  <p className="font-mono font-semibold text-foreground">
+                    {detailsModal.hospitalReferenceNumber || "—"}
+                  </p>
+                </div>
                 <div>
                   <span className="text-muted-foreground">Dispatched Date:</span>
                   <p className="font-semibold text-foreground">{detailsModal.dispatchDate}</p>

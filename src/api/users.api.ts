@@ -6,19 +6,23 @@ export interface CreateUserInput {
   email: string;
   password: string;
   roleName: string;
-  companyIds?: string[];
-  branchIds?: string[];
+  companyIds?: string[] | undefined;
+  branchIds?: string[] | undefined;
+  assignedProductCategories?: string[] | undefined;
+  assignedGodownIds?: string[] | undefined;
 }
 
 export interface UpdateUserInput {
   name: string;
   email: string;
   roleName: string;
-  companyIds?: string[];
-  branchIds?: string[];
+  companyIds?: string[] | undefined;
+  branchIds?: string[] | undefined;
+  assignedProductCategories?: string[] | undefined;
+  assignedGodownIds?: string[] | undefined;
 }
 
-let nextUserId = 6;
+let nextUserId = 7;
 
 function toManagedUser(user: MockUser): ManagedUser {
   return {
@@ -26,6 +30,8 @@ function toManagedUser(user: MockUser): ManagedUser {
     active: user.active,
     companyIds: user.companyIds ?? [],
     branchIds: user.branchIds ?? [],
+    assignedProductCategories: user.assignedProductCategories ?? [],
+    assignedGodownIds: user.assignedGodownIds ?? [],
   };
 }
 
@@ -51,6 +57,8 @@ export async function createUser(input: CreateUserInput): Promise<ManagedUser> {
     active: true,
     companyIds: input.companyIds ?? [],
     branchIds: input.branchIds ?? [],
+    assignedProductCategories: input.assignedProductCategories ?? [],
+    assignedGodownIds: input.assignedGodownIds ?? [],
   };
   mockUsers.push(user);
   return toManagedUser(user);
@@ -72,6 +80,8 @@ export async function updateUser(id: string, input: UpdateUserInput): Promise<Ma
   user.permissions = permissions;
   if (input.companyIds) user.companyIds = input.companyIds;
   if (input.branchIds) user.branchIds = input.branchIds;
+  if (input.assignedProductCategories) user.assignedProductCategories = input.assignedProductCategories;
+  if (input.assignedGodownIds) user.assignedGodownIds = input.assignedGodownIds;
   return toManagedUser(user);
 }
 

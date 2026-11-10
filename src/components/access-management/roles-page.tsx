@@ -30,7 +30,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { hasPermission } from "@/lib/auth-store";
+import { hasPermission, getAuthUser } from "@/lib/auth-store";
 
 const roleSchema = z.object({
   name: z.string().trim().min(2, "Enter a role name."),
@@ -48,9 +48,12 @@ export function RolesPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const rolesQuery = useQuery({ queryKey: ["access-roles"], queryFn: getRoles });
   const usersQuery = useQuery({ queryKey: ["managed-users"], queryFn: getUsers });
-  const canCreate = hasPermission("roles", "create");
-  const canEdit = hasPermission("roles", "edit");
-  const canDelete = hasPermission("roles", "delete");
+  const currentUser = getAuthUser();
+  const isSuperAdmin =
+    currentUser?.roleName === "Super Admin" || (currentUser?.permissions.includes("*") ?? false);
+  const canCreate = isSuperAdmin;
+  const canEdit = isSuperAdmin;
+  const canDelete = isSuperAdmin;
   const form = useForm<RoleFormValues>({
     resolver: zodResolver(roleSchema),
     defaultValues: { name: "", description: "", permissions: [] },
@@ -127,6 +130,14 @@ export function RolesPage() {
         <p role="status" className="text-sm font-medium text-success">
           {feedback}
         </p>
+      )}
+      {!isSuperAdmin && (
+        <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+          <p className="font-semibold">Super Admin Exclusive Role Control</p>
+          <p className="mt-0.5 text-warning/90">
+            System roles, granular action definitions, and system authorization matrices are managed strictly by Super Admin.
+          </p>
+        </div>
       )}
       {saveMutation.error && (
         <p role="alert" className="text-sm text-destructive">

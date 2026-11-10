@@ -19,13 +19,14 @@ import type {
  */
 
 export const dashboardSummary = [
-  { id: "products", label: "Total Products", value: "1,248", hint: "Across 42 categories" },
-  { id: "stock", label: "Available Stock", value: "3,572", hint: "Units across godowns" },
-  { id: "near-expiry", label: "Near Expiry", value: "34", hint: "Within 90 days" },
-  { id: "expired", label: "Expired / Damaged", value: "12", hint: "Awaiting disposal" },
-  { id: "deliveries", label: "Pending Deliveries", value: "18", hint: "To 11 hospitals" },
-  { id: "returns", label: "Pending Returns", value: "7", hint: "Awaiting pickup" },
-  { id: "tally", label: "Pending Tally Sync", value: "23", hint: "2 failed retries" },
+  { id: "stock", label: "Available Godown Stock", value: "3,572", hint: "Across 4 Kerala godowns" },
+  { id: "consignment", label: "Hospital Consignment", value: "486", hint: "Standby surgical implants" },
+  { id: "transfer-approvals", label: "Pending Approvals", value: "3", hint: "Inter-godown transfer requests" },
+  { id: "deliveries", label: "In-Transit Deliveries", value: "12", hint: "To active Kerala hospital OTs" },
+  { id: "returns", label: "Pending Returns", value: "5", hint: "Awaiting pickup & inspection" },
+  { id: "quarantined", label: "Quarantined / Damaged", value: "9", hint: "Compromised packaging holding" },
+  { id: "near-expiry", label: "Near Expiry (<90d)", value: "28", hint: "Sterile shelf-life surveillance" },
+  { id: "tally", label: "TallyPrime Status", value: "3 Active", hint: "JSM, JSS & JSP (v6 XML Port 9000)" },
 ];
 
 export const stockMovementTrend = [

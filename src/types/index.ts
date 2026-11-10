@@ -19,6 +19,10 @@ export interface AuthUser {
   companyIds?: string[] | undefined;
   /** Allowed branch IDs. Empty or undefined means all branches permitted. */
   branchIds?: string[] | undefined;
+  /** Configurable product category/entity access (e.g., "Trauma", "TTK", "S&A (Disposables)"). */
+  assignedProductCategories?: string[] | undefined;
+  /** Assigned physical godowns across Kerala operations. */
+  assignedGodownIds?: string[] | undefined;
 }
 
 export interface Company {

@@ -41,7 +41,12 @@ export interface StockTransfer {
     batchNumber: string;
     quantity: number;
   }[];
-  status: "in-transit" | "completed" | "cancelled";
+  status: "pending-approval" | "approved" | "rejected" | "in-transit" | "completed" | "cancelled";
+  rejectionReason?: string | undefined;
+  approvedBy?: string | undefined;
+  approvedAt?: string | undefined;
+  dispatchedAt?: string | undefined;
+  completedAt?: string | undefined;
   notes?: string | undefined;
 }
 
@@ -255,19 +260,70 @@ export const mockTransfers: StockTransfer[] = [
     companyId: "comp-jsm",
     companyName: "Jai Sai Maruthi Surgicals",
     sourceLocationId: "loc-main-godown",
-    sourceLocationName: "Main Godown (Central)",
-    destinationLocationId: "loc-nagercoil",
-    destinationLocationName: "Nagercoil Transit Godown",
+    sourceLocationName: "Trivandrum Central Godown",
+    destinationLocationId: "loc-tvm-transit",
+    destinationLocationName: "Trivandrum Surgical Transit Godown",
     transferDate: "2026-11-03",
-    transferredBy: "Ramesh K.",
+    transferredBy: "Suresh Kumar",
     status: "completed",
-    notes: "Urgent dispatch for Kanyakumari region hospital supply.",
+    approvedBy: "Super Admin",
+    approvedAt: "2026-11-03 09:30",
+    dispatchedAt: "2026-11-03 10:15",
+    completedAt: "2026-11-03 12:45",
+    notes: "Inter-godown transfer for urgent hospital supply queue.",
     items: [
       {
         productId: "prod-004",
         productName: "External Fixator Multi-Axial Pin Set",
         batchNumber: "EFX-9942",
         quantity: 3,
+      },
+    ],
+  },
+  {
+    id: "trf-002",
+    transferNumber: "TRF-2026-0089",
+    companyId: "comp-jsm",
+    companyName: "Jai Sai Maruthi Surgicals",
+    sourceLocationId: "loc-main-godown",
+    sourceLocationName: "Trivandrum Central Godown",
+    destinationLocationId: "loc-ekm-godown",
+    destinationLocationName: "Ernakulam Hub Godown",
+    transferDate: "2026-11-04",
+    transferredBy: "Suresh Kumar",
+    status: "pending-approval",
+    notes: "Rebalance stock of Femoral Stems for central Kerala surgical demand.",
+    items: [
+      {
+        productId: "prod-001",
+        productName: "Titanium Dynamic Compression Plate (DCP 3.5mm)",
+        batchNumber: "DCP-8831",
+        quantity: 5,
+      },
+    ],
+  },
+  {
+    id: "trf-003",
+    transferNumber: "TRF-2026-0091",
+    companyId: "comp-jsp",
+    companyName: "Jaisom Pharma",
+    sourceLocationId: "loc-clt-godown",
+    sourceLocationName: "Calicut Depot Godown",
+    destinationLocationId: "loc-ekm-godown",
+    destinationLocationName: "Ernakulam Hub Godown",
+    transferDate: "2026-11-02",
+    transferredBy: "Najeeb M.",
+    status: "rejected",
+    rejectionReason: "Calicut local inventory threshold falls below safe surgical reserve level.",
+    approvedBy: "Super Admin",
+    approvedAt: "2026-11-02 16:20",
+    notes: "Requesting inter-branch stock replenishment.",
+    items: [
+      {
+        productId: "prod-002",
+        productName: "Cannulated Cancellous Screw 6.5mm",
+        batchNumber: "CCS-4412",
+        quantity: 10,
       },
     ],
   },

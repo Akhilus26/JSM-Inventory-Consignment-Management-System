@@ -119,6 +119,28 @@ export async function createReturn(
   return ret;
 }
 
+export async function updateReturnStatus(
+  id: string,
+  status: HospitalReturn["status"],
+  details?: {
+    packagingCondition?: HospitalReturn["packagingCondition"];
+    inspectionNotes?: string;
+    inspectedBy?: string;
+  },
+): Promise<HospitalReturn> {
+  const ret = mockReturns.find((r) => r.id === id);
+  if (!ret) throw new Error("Return record not found.");
+  ret.status = status;
+  const now = new Date().toISOString().slice(0, 16).replace("T", " ");
+  if (details?.packagingCondition) ret.packagingCondition = details.packagingCondition;
+  if (details?.inspectionNotes) ret.inspectionNotes = details.inspectionNotes;
+  if (status === "inspected-and-approved" || status === "quarantined") {
+    ret.inspectedBy = details?.inspectedBy ?? "Quality Inspector";
+    ret.inspectedAt = now;
+  }
+  return { ...ret };
+}
+
 // Usage Confirmation
 export async function getUsageConfirmations(): Promise<UsageConfirmationRecord[]> {
   return [...mockUsageConfirmations];

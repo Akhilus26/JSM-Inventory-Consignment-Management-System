@@ -11,8 +11,14 @@ import {
   MapPin,
   Search,
   ShieldAlert,
+  CheckCircle2,
+  XCircle,
+  Truck,
+  Eye,
+  AlertTriangle,
 } from "lucide-react";
-import { getTransfers, createTransfer, getStockOverview } from "@/api/inventory.api";
+import { getTransfers, createTransfer, updateTransferStatus, getStockOverview } from "@/api/inventory.api";
+import type { StockTransfer } from "@/api/mock/inventory";
 import { getStockLocations } from "@/api/organisation.api";
 import { mockCompanies } from "@/api/mock/organisation";
 import { hasPermission, getAuthUser } from "@/lib/auth-store";
@@ -64,10 +70,18 @@ export function TransfersPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [rejectModal, setRejectModal] = useState<StockTransfer | null>(null);
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [detailsModal, setDetailsModal] = useState<StockTransfer | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const canCreate = hasPermission("inventory", "create");
   const currentUser = getAuthUser();
+  const canApprove =
+    hasPermission("inventory", "approve") ||
+    hasPermission("approvals", "approve") ||
+    currentUser?.roleName === "Super Admin" ||
+    currentUser?.roleName === "Branch Manager";
 
   const transfersQuery = useQuery({ queryKey: ["transfers"], queryFn: getTransfers });
   const stockQuery = useQuery({ queryKey: ["stock-overview"], queryFn: () => getStockOverview() });
@@ -108,6 +122,12 @@ export function TransfersPage() {
         );
       }
 
+      if (sourceLoc?.type === "hospital-consignment" && destLoc?.type === "hospital-consignment") {
+        throw new Error(
+          "Direct hospital-to-hospital transfer of unused products is prohibited. Unused stock must be physically returned to a company godown first.",
+        );
+      }
+
       return createTransfer({
         companyId: item.companyId,
         companyName: item.companyName,
@@ -117,7 +137,7 @@ export function TransfersPage() {
         destinationLocationName: destLoc?.name ?? "Destination Location",
         transferDate: new Date().toISOString().slice(0, 10),
         transferredBy: currentUser?.name ?? "Staff",
-        status: "completed",
+        status: "pending-approval",
         notes: values.notes,
         items: [
           {
@@ -131,10 +151,32 @@ export function TransfersPage() {
     },
     onSuccess: (res) => {
       setModalOpen(false);
-      setFeedback(`Transfer ${res.transferNumber} completed successfully.`);
+      setFeedback(`Transfer request ${res.transferNumber} submitted. Awaiting manager approval before dispatch.`);
       queryClient.invalidateQueries({ queryKey: ["transfers"] });
       queryClient.invalidateQueries({ queryKey: ["stock-overview"] });
       queryClient.invalidateQueries({ queryKey: ["batches"] });
+    },
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: ({
+      id,
+      status,
+      details,
+    }: {
+      id: string;
+      status: StockTransfer["status"];
+      details?: { rejectionReason?: string; approvedBy?: string };
+    }) => updateTransferStatus(id, status, details),
+    onSuccess: (updated) => {
+      setFeedback(`Transfer ${updated.transferNumber} status updated to "${updated.status}".`);
+      setRejectModal(null);
+      setRejectionReason("");
+      queryClient.invalidateQueries({ queryKey: ["transfers"] });
+      queryClient.invalidateQueries({ queryKey: ["stock-overview"] });
+    },
+    onError: (err: Error) => {
+      setFeedback(`Transfer status update failed: ${err.message}`);
     },
   });
 
@@ -214,6 +256,7 @@ export function TransfersPage() {
                   <TableHead>Date &amp; Initiator</TableHead>
                   <TableHead>Company</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -258,18 +301,107 @@ export function TransfersPage() {
                         {trf.companyName}
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant="outline"
-                          className="border-success/30 bg-success/10 text-success"
-                        >
-                          Completed
-                        </Badge>
+                        {trf.status === "pending-approval" && (
+                          <Badge variant="outline" className="border-warning/30 bg-warning/10 text-warning gap-1">
+                            <Clock className="size-3" /> Pending Approval
+                          </Badge>
+                        )}
+                        {trf.status === "approved" && (
+                          <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary gap-1">
+                            <CheckCircle2 className="size-3" /> Approved
+                          </Badge>
+                        )}
+                        {trf.status === "rejected" && (
+                          <Badge variant="outline" className="border-destructive/30 bg-destructive/10 text-destructive gap-1" title={trf.rejectionReason}>
+                            <XCircle className="size-3" /> Rejected
+                          </Badge>
+                        )}
+                        {trf.status === "in-transit" && (
+                          <Badge variant="outline" className="border-primary/40 bg-primary/15 text-primary gap-1">
+                            <Truck className="size-3" /> In Transit
+                          </Badge>
+                        )}
+                        {trf.status === "completed" && (
+                          <Badge variant="outline" className="border-success/30 bg-success/10 text-success gap-1">
+                            <CheckCircle2 className="size-3" /> Completed
+                          </Badge>
+                        )}
+                        {trf.status === "cancelled" && (
+                          <Badge variant="outline" className="border-border bg-muted text-muted-foreground">
+                            Cancelled
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setDetailsModal(trf)}
+                            title="View Transfer Details"
+                          >
+                            <Eye className="size-4" />
+                          </Button>
+                          {trf.status === "pending-approval" && canApprove && (
+                            <>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-8 border-success/30 bg-success/5 text-success hover:bg-success/15 hover:text-success"
+                                onClick={() =>
+                                  statusMutation.mutate({
+                                    id: trf.id,
+                                    status: "approved",
+                                    details: { approvedBy: currentUser?.name ?? "Manager" },
+                                  })
+                                }
+                                disabled={statusMutation.isPending}
+                              >
+                                Approve
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-8 border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive/15 hover:text-destructive"
+                                onClick={() => {
+                                  setRejectModal(trf);
+                                  setRejectionReason("");
+                                }}
+                                disabled={statusMutation.isPending}
+                              >
+                                Reject
+                              </Button>
+                            </>
+                          )}
+                          {trf.status === "approved" && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-8 gap-1 border-primary/30 text-primary"
+                              onClick={() => statusMutation.mutate({ id: trf.id, status: "in-transit" })}
+                              disabled={statusMutation.isPending}
+                            >
+                              <Truck className="size-3" /> Dispatch
+                            </Button>
+                          )}
+                          {trf.status === "in-transit" && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-8 gap-1 border-success/30 text-success"
+                              onClick={() => statusMutation.mutate({ id: trf.id, status: "completed" })}
+                              disabled={statusMutation.isPending}
+                            >
+                              <CheckCircle2 className="size-3" /> Receive
+                            </Button>
+                          )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
                 {(transfersQuery.data ?? []).length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={7} className="h-28 text-center text-muted-foreground">
+                    <TableCell colSpan={8} className="h-28 text-center text-muted-foreground">
                       No stock transfers recorded yet.
                     </TableCell>
                   </TableRow>
@@ -410,10 +542,152 @@ export function TransfersPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={saveMutation.isPending}>
-                {saveMutation.isPending ? "Executing Transfer…" : "Confirm & Transfer Stock"}
+                {saveMutation.isPending ? "Submitting Request…" : "Submit Transfer Request"}
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Reject Reason Dialog */}
+      <Dialog open={!!rejectModal} onOpenChange={(open) => !open && setRejectModal(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <AlertTriangle className="size-5" /> Reject Stock Transfer
+            </DialogTitle>
+            <DialogDescription>
+              Provide an official rejection reason for transfer{" "}
+              <span className="font-mono font-semibold">{rejectModal?.transferNumber}</span>.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <Label htmlFor="rej-reason">Rejection Reason</Label>
+            <Input
+              id="rej-reason"
+              placeholder="e.g. Local inventory threshold reached; cancel inter-depot dispatch."
+              value={rejectionReason}
+              onChange={(e) => setRejectionReason(e.target.value)}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRejectModal(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={!rejectionReason.trim() || statusMutation.isPending}
+              onClick={() => {
+                if (rejectModal && rejectionReason.trim()) {
+                  statusMutation.mutate({
+                    id: rejectModal.id,
+                    status: "rejected",
+                    details: {
+                      rejectionReason: rejectionReason.trim(),
+                      approvedBy: currentUser?.name ?? "Manager",
+                    },
+                  });
+                }
+              }}
+            >
+              {statusMutation.isPending ? "Rejecting…" : "Confirm Rejection"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Transfer Details Dialog */}
+      <Dialog open={!!detailsModal} onOpenChange={(open) => !open && setDetailsModal(null)}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Stock Transfer Details</DialogTitle>
+            <DialogDescription>
+              Audit record for transfer{" "}
+              <span className="font-mono font-bold text-primary">
+                {detailsModal?.transferNumber}
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+          {detailsModal && (
+            <div className="space-y-4 text-sm">
+              <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-muted/40 p-3">
+                <div>
+                  <span className="text-xs text-muted-foreground">Source Godown</span>
+                  <p className="font-semibold text-foreground">{detailsModal.sourceLocationName}</p>
+                </div>
+                <div>
+                  <span className="text-xs text-muted-foreground">Destination Location</span>
+                  <p className="font-semibold text-foreground">
+                    {detailsModal.destinationLocationName}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-xs text-muted-foreground">Requested By</span>
+                  <p className="font-semibold text-foreground">{detailsModal.transferredBy}</p>
+                </div>
+                <div>
+                  <span className="text-xs text-muted-foreground">Transfer Date</span>
+                  <p className="font-mono text-foreground">{detailsModal.transferDate}</p>
+                </div>
+                <div>
+                  <span className="text-xs text-muted-foreground">Tally Company</span>
+                  <p className="font-semibold text-foreground">{detailsModal.companyName}</p>
+                </div>
+                <div>
+                  <span className="text-xs text-muted-foreground">Status</span>
+                  <p className="font-semibold uppercase tracking-wider text-primary">
+                    {detailsModal.status}
+                  </p>
+                </div>
+              </div>
+
+              {detailsModal.rejectionReason && (
+                <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-destructive">
+                  <span className="text-xs font-semibold uppercase">Rejection Reason:</span>
+                  <p className="mt-0.5">{detailsModal.rejectionReason}</p>
+                </div>
+              )}
+
+              {detailsModal.approvedBy && (
+                <div className="rounded-xl border border-border bg-card p-3 text-xs text-muted-foreground">
+                  <span>Reviewed / Authorized by: </span>
+                  <strong className="text-foreground">{detailsModal.approvedBy}</strong>
+                  {detailsModal.approvedAt && ` on ${detailsModal.approvedAt}`}
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Items Transferred
+                </span>
+                <div className="space-y-2">
+                  {detailsModal.items.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between rounded-lg border border-border p-2.5"
+                    >
+                      <div>
+                        <p className="font-semibold text-foreground">{item.productName}</p>
+                        <p className="font-mono text-xs text-muted-foreground">
+                          Batch: {item.batchNumber}
+                        </p>
+                      </div>
+                      <Badge variant="outline" className="text-xs">
+                        {item.quantity} PCS
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {detailsModal.notes && (
+                <p className="text-xs text-muted-foreground italic">Note: {detailsModal.notes}</p>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            <Button onClick={() => setDetailsModal(null)}>Close</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

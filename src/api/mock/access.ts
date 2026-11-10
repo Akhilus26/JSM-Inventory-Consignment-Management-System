@@ -17,6 +17,12 @@ export const permissionActions = ["view", "create", "edit", "delete", "approve",
 
 export type PermissionAction = (typeof permissionActions)[number];
 
+export const productCategoryEntities = [
+  { id: "Trauma", label: "Trauma Implants", description: "Plates, screws, interlocking nails & pins" },
+  { id: "TTK", label: "TTK Heart Valves & Devices", description: "Cardiovascular prostheses & heart valves" },
+  { id: "S&A (Disposables)", label: "S&A (Disposables)", description: "Surgical sutures, drapes & consumables" },
+] as const;
+
 export const permissionModules = [
   { key: "dashboard", label: "Dashboard" },
   { key: "organisation", label: "Organisation (Companies & Branches)" },

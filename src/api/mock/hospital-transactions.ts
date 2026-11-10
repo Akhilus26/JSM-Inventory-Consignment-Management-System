@@ -40,6 +40,8 @@ export interface HospitalDeliveryChallan {
   hospitalName: string;
   doctorId: string;
   doctorName: string;
+  patientName: string;
+  hospitalReferenceNumber: string; // Hospital MRN / IP / GRN Reference
   surgeryDate: string;
   dispatchDate: string;
   deliveryPerson: string;
@@ -73,7 +75,11 @@ export interface HospitalReturn {
   returnDate: string;
   receivedBy: string;
   items: ReturnItem[];
-  status: "pending-pickup" | "received-at-godown" | "verified";
+  status: "pending-pickup" | "received-at-godown" | "inspected-and-approved" | "quarantined";
+  packagingCondition?: "intact" | "compromised" | "opened" | undefined;
+  inspectionNotes?: string | undefined;
+  inspectedBy?: string | undefined;
+  inspectedAt?: string | undefined;
   notes?: string | undefined;
 }
 
@@ -93,7 +99,8 @@ export interface UsageConfirmationRecord {
   hospitalName: string;
   doctorName: string;
   surgeryDate: string;
-  patientReference?: string | undefined; // Minimal reference or IP number only
+  patientName: string;
+  hospitalReferenceNumber: string; // Mandatory Hospital MRN / Record #
   companyId: string;
   companyName: string;
   items: UsageConsumedItem[];
@@ -214,13 +221,15 @@ export const mockDeliveries: HospitalDeliveryChallan[] = [
     hospitalName: "KIMSHEALTH Hospital",
     doctorId: "doc-001",
     doctorName: "Dr. Prem Kumar, MS (Ortho)",
+    patientName: "Harikrishnan Nair",
+    hospitalReferenceNumber: "MRN-KIMS-88210",
     surgeryDate: "2026-11-08",
     dispatchDate: "2026-11-04",
     deliveryPerson: "Ramesh K.",
     companyId: "comp-jsm",
     companyName: "Jai Sai Maruthi Surgicals",
     status: "in-transit",
-    notes: "Handed over to delivery staff. Awaiting OT counter acknowledgement.",
+    notes: "Handed over to delivery staff. Standby hip prosthesis sizes 3, 4, 5 dispatched.",
     items: [
       {
         productId: "prod-001",
@@ -248,6 +257,8 @@ export const mockDeliveries: HospitalDeliveryChallan[] = [
     hospitalName: "Amrita Institute of Medical Sciences (AIMS)",
     doctorId: "doc-003",
     doctorName: "Dr. Rajesh Varma, DNB (Ortho)",
+    patientName: "Ananya Menon",
+    hospitalReferenceNumber: "IP-AIMS-2026-4401",
     surgeryDate: "2026-11-03",
     dispatchDate: "2026-11-02",
     deliveryPerson: "George V.",
@@ -290,13 +301,41 @@ export const mockReturns: HospitalReturn[] = [
     companyName: "Jaisom Surgical",
     returnDate: "2026-11-03",
     receivedBy: "George V.",
-    status: "verified",
-    notes: "1 un-opened plate returned in original sterile blister. Inspected and restocked.",
+    status: "inspected-and-approved",
+    packagingCondition: "intact",
+    inspectionNotes: "Sterile packaging seal intact. Barcode verified. Restocked to Ernakulam Hub.",
+    inspectedBy: "George V.",
+    inspectedAt: "2026-11-03 18:30",
+    notes: "1 un-opened plate returned in original sterile blister. Inspected and approved.",
     items: [
       {
         productId: "prod-007",
         productName: "Distal Radius Locking Plate 2.4mm Volar (Left)",
         batchNumber: "DRL-1029",
+        quantity: 1,
+        condition: "good",
+      },
+    ],
+  },
+  {
+    id: "rtn-002",
+    returnNumber: "RTN-2026-0220",
+    challanNumber: "CH-2026-0912",
+    hospitalId: "hosp-001",
+    hospitalName: "KIMSHEALTH Hospital",
+    destinationLocationId: "loc-main-godown",
+    destinationLocationName: "Trivandrum Central Godown",
+    companyId: "comp-jsm",
+    companyName: "Jai Sai Maruthi Surgicals",
+    returnDate: "2026-11-09",
+    receivedBy: "Ramesh K.",
+    status: "pending-pickup",
+    notes: "Standby Bone Cement ampoules awaiting physical return pickup from hospital OT counter.",
+    items: [
+      {
+        productId: "prod-002",
+        productName: "Bone Cement 40g (Standard Gentamicin)",
+        batchNumber: "BC-2024-0091",
         quantity: 1,
         condition: "good",
       },
@@ -313,7 +352,8 @@ export const mockUsageConfirmations: UsageConfirmationRecord[] = [
     hospitalName: "Amrita Institute of Medical Sciences (AIMS)",
     doctorName: "Dr. Rajesh Varma, DNB (Ortho)",
     surgeryDate: "2026-11-03",
-    patientReference: "IP-2026-8812", // minimal reference without clinical history
+    patientName: "Ananya Menon",
+    hospitalReferenceNumber: "IP-AIMS-2026-4401",
     companyId: "comp-jss",
     companyName: "Jaisom Surgical",
     confirmedBy: "Sister Valsa / JSM Coordinator",

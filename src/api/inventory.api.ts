@@ -136,6 +136,33 @@ export async function createTransfer(
   return transfer;
 }
 
+export async function updateTransferStatus(
+  id: string,
+  status: StockTransfer["status"],
+  details?: {
+    rejectionReason?: string;
+    approvedBy?: string;
+  },
+): Promise<StockTransfer> {
+  const transfer = mockTransfers.find((t) => t.id === id);
+  if (!transfer) throw new Error("Stock transfer request not found.");
+  transfer.status = status;
+  const now = new Date().toISOString().replace("T", " ").slice(0, 16);
+  if (status === "approved") {
+    transfer.approvedBy = details?.approvedBy ?? "Authorised Manager";
+    transfer.approvedAt = now;
+  } else if (status === "rejected") {
+    transfer.rejectionReason = details?.rejectionReason ?? "Rejected by manager";
+    transfer.approvedBy = details?.approvedBy ?? "Authorised Manager";
+    transfer.approvedAt = now;
+  } else if (status === "in-transit") {
+    transfer.dispatchedAt = now;
+  } else if (status === "completed") {
+    transfer.completedAt = now;
+  }
+  return transfer;
+}
+
 export async function getDamagedStock(): Promise<DamagedStockItem[]> {
   return [...mockDamagedStock];
 }
