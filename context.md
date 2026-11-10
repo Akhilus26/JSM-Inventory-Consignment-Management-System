@@ -467,3 +467,28 @@ When transitioning from the mock layer to the production FastAPI backend:
 2. **Authentication**: `auth.api.ts` will exchange user credentials for standard OAuth2 JWT Bearer tokens; `auth-store.ts` already handles Bearer header attachment and 401 session expiry.
 3. **Domain Contracts**: All TypeScript models in `src/types/index.ts` and `src/api/mock/*.ts` match planned SQLAlchemy tables and Pydantic schemas.
 4. **Tally Connector Service**: A lightweight background daemon written in Python will listen on port 9000 to serialize queued sales/receipt vouchers to TallyPrime XML.
+
+---
+
+## 11. Maintenance Policy & Changelog
+
+### Continuous Documentation Policy
+> [!IMPORTANT]
+> **Mandatory Rule for All Developers and AI Agents**:  
+> Whenever any feature, bugfix, refactoring, dependency, or architectural change is introduced to this repository, **`context.md` must be updated in the same turn or commit**.  
+> - If routes, modules, or permissions change, update Section 3, 4, or 6.  
+> - If data schemas, APIs, or environment variables change, update Section 7 or 10.  
+> - Log the change in the Changelog table below with date, summary, and affected files.
+
+### Changelog
+
+| Date | Version / Milestone | Summary of Changes | Affected Modules / Files |
+| :--- | :--- | :--- | :--- |
+| **2026-11-10** | **Docs & Policy Enforcement** | Established continuous documentation rule in `AGENTS.md` and added Maintenance Policy & Changelog in `context.md`. | `AGENTS.md`, `context.md` |
+| **2026-11-10** | **Comprehensive Context Guide** | Authored initial comprehensive `context.md` covering domain architecture, all 17 modules, 36 routes, surgery consignment workflows, RBAC matrix, and development guides. | `context.md` |
+| **2026-11-09** | **UI Styling & Brand Favicon** | Removed white card background behind logo on login hero banner; replaced `+` cross icon with official `jsm-logo.png` in `/favicon.svg`, `/favicon.png`, and `/favicon.ico`. | `src/routes/index.tsx`, `src/routes/__root.tsx`, `public/*` |
+| **2026-11-09** | **Vite React Fast Refresh Fix** | Added `@vitejs/plugin-react` (`viteReact()`) and React dependency deduplication to resolve `/@react-refresh` dev mode runtime requirement. | `vite.config.ts` |
+| **2026-11-09** | **Third-Party Telemetry Decoupling** | Eradicated all external vendor directories (`.lovable/`), error reporting telemetry (`lovable-error-reporting.ts`), wrapper dependencies (`@lovable.dev/vite-tanstack-config`), and asset proxy links. Saved official JSM brand logo locally. | `.lovable/`, `src/lib/*`, `package.json`, `bun.lock`, `bunfig.toml`, `vite.config.ts` |
+| **2026-11-06** | **Initial Platform Build** | Initial delivery of 17 modules, 35 authenticated routes, multi-company hierarchy, Tally integration UI, and Vitest test suite. | `src/*`, `public/*` |
+
+
