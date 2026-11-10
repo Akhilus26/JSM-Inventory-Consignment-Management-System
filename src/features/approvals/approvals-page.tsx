@@ -46,7 +46,7 @@ const categoryLabels: Record<ApprovalCategory, string> = {
   return: "Return Credit",
   "damaged-stock": "Damaged Stock Write-off",
   "stock-adjustment": "Stock Adjustment",
-  "cash-collection": "Cash Collection",
+  "stock-transfer": "Stock Movement Transfer",
 };
 
 export function ApprovalsPage() {
@@ -250,7 +250,7 @@ export function ApprovalsPage() {
               <option value="return">Return Credits</option>
               <option value="damaged-stock">Damaged Stock</option>
               <option value="stock-adjustment">Stock Adjustments</option>
-              <option value="cash-collection">Cash Collections</option>
+              <option value="stock-transfer">Stock Movement Transfers</option>
             </select>
 
             <select

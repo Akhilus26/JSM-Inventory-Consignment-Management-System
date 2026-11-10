@@ -1,6 +1,5 @@
 import {
   ArrowLeftRight,
-  Banknote,
   BarChart3,
   Boxes,
   Building2,
@@ -155,12 +154,6 @@ export const navSections: NavSection[] = [
     label: "Operations & Approvals",
     items: [
       { label: "Approvals", to: "/approvals", icon: ShieldCheck, permission: "approvals:view" },
-      {
-        label: "Cash Collection",
-        to: "/cash-collection",
-        icon: Banknote,
-        permission: "cash-collection:view",
-      },
     ],
   },
   {

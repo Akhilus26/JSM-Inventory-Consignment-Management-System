@@ -230,7 +230,7 @@ export function SettingsPage() {
                 <div className="space-y-0.5">
                   <h4 className="text-sm font-medium">Automatic Background Sync</h4>
                   <p className="text-xs text-slate-500">
-                    Automatically transmit validated delivery challans, bills and cash receipts to
+                    Automatically transmit validated delivery challans and usage invoices to
                     Tally.
                   </p>
                 </div>

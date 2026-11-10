@@ -150,7 +150,6 @@ export function TallyPendingPage() {
             <option value="txn-delivery">Delivery Notes</option>
             <option value="txn-receipt">Purchase Receipts</option>
             <option value="txn-return">Return Vouchers</option>
-            <option value="txn-cash-receipt">Cash Receipts</option>
             <option value="master-product">Product Master</option>
             <option value="master-hospital">Hospital Master</option>
           </select>

@@ -1,5 +1,9 @@
 export type ApprovalCategory =
-  "order" | "return" | "damaged-stock" | "stock-adjustment" | "cash-collection";
+  | "order"
+  | "return"
+  | "damaged-stock"
+  | "stock-adjustment"
+  | "stock-transfer";
 
 export interface ApprovalRequest {
   id: string;
@@ -20,24 +24,6 @@ export interface ApprovalRequest {
   rejectionReason?: string | undefined;
 }
 
-export interface CashCollectionRecord {
-  id: string;
-  collectionNumber: string;
-  hospitalId: string;
-  hospitalName: string;
-  amount: number;
-  collectionDate: string;
-  collectedBy: string;
-  paymentMode: "cash" | "cheque" | "neft-rtgs";
-  reference: string;
-  companyId: string;
-  companyName: string;
-  approvalStatus: "pending" | "approved" | "rejected";
-  approvedBy?: string | undefined;
-  tallyReference?: string | undefined;
-  notes?: string | undefined;
-}
-
 export const mockApprovals: ApprovalRequest[] = [
   {
     id: "apr-001",
@@ -56,17 +42,16 @@ export const mockApprovals: ApprovalRequest[] = [
   {
     id: "apr-002",
     approvalNumber: "APR-2026-0042",
-    category: "cash-collection",
-    title: "Cash Collection Receipt · KIMS Health OT Advance",
-    referenceNumber: "CC-2026-0012",
-    hospitalName: "KIMSHEALTH Hospital",
+    category: "stock-transfer",
+    title: "Stock Transfer · Trivandrum Central to Ernakulam Hub",
+    referenceNumber: "TRF-2026-0089",
     companyId: "comp-jsm",
     companyName: "Jai Sai Maruthi Surgicals",
-    requestedBy: "Ramesh K.",
+    requestedBy: "Anand S.",
     requestedDate: "2026-11-04 11:30",
-    amount: 50000,
+    amount: 145000,
     status: "pending",
-    comments: "Advance deposit received for high-flex knee replacement procedure.",
+    comments: "Urgent inter-godown transfer of Femoral Stems (Sizes 3 & 4) for scheduled surgeries.",
   },
   {
     id: "apr-003",
@@ -98,40 +83,5 @@ export const mockApprovals: ApprovalRequest[] = [
     approverName: "Operations Management",
     actionDate: "2026-10-27 11:15",
     comments: "Urgent procedure approved for dispatch.",
-  },
-];
-
-export const mockCashCollections: CashCollectionRecord[] = [
-  {
-    id: "cc-001",
-    collectionNumber: "CC-2026-0012",
-    hospitalId: "hosp-001",
-    hospitalName: "KIMSHEALTH Hospital",
-    amount: 50000,
-    collectionDate: "2026-11-04",
-    collectedBy: "Ramesh K.",
-    paymentMode: "cash",
-    reference: "RCPT-KIMS-8821",
-    companyId: "comp-jsm",
-    companyName: "Jai Sai Maruthi Surgicals",
-    approvalStatus: "pending",
-    notes: "OT advance deposit against THA procedure.",
-  },
-  {
-    id: "cc-002",
-    collectionNumber: "CC-2026-0011",
-    hospitalId: "hosp-004",
-    hospitalName: "SK Hospital",
-    amount: 28500,
-    collectionDate: "2026-11-02",
-    collectedBy: "Anand S.",
-    paymentMode: "cheque",
-    reference: "CHQ-009812 (SBI)",
-    companyId: "comp-jsm",
-    companyName: "Jai Sai Maruthi Surgicals",
-    approvalStatus: "approved",
-    approvedBy: "Operations Management",
-    tallyReference: "TLY-RCP-7712",
-    notes: "Part payment against invoice INV-2026-0865.",
   },
 ];

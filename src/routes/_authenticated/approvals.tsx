@@ -7,12 +7,12 @@ export const Route = createFileRoute("/_authenticated/approvals")({
       { title: "Approvals · JSM Inventory" },
       {
         name: "description",
-        content: "Operational authorization for orders, returns, write-offs and cash collections.",
+        content: "Operational authorization for orders, returns, write-offs and stock transfers.",
       },
       { property: "og:title", content: "Approvals · JSM Inventory" },
       {
         property: "og:description",
-        content: "Operational authorization for orders, returns, write-offs and cash collections.",
+        content: "Operational authorization for orders, returns, write-offs and stock transfers.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

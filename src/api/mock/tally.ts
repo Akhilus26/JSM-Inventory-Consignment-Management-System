@@ -8,8 +8,7 @@ export type TallySyncType =
   | "txn-receipt"
   | "txn-delivery"
   | "txn-return"
-  | "txn-usage-invoice"
-  | "txn-cash-receipt";
+  | "txn-usage-invoice";
 
 export interface TallyRecord {
   id: string;
@@ -130,19 +129,18 @@ export const mockTallyRecords: TallyRecord[] = [
     syncId: "TL-SYNC-9903",
     companyId: "comp-jsm",
     companyName: "Jai Sai Maruthi Surgicals",
-    type: "txn-cash-receipt",
-    title: "Bank Receipt Voucher · KIMS Health",
-    voucherNumber: "CC-2026-0012",
+    type: "txn-delivery",
+    title: "Consignment Delivery Voucher · KIMS Health",
+    voucherNumber: "DC-2026-0912",
     voucherDate: "2026-11-04",
-    amount: 50000,
     status: "pending",
     retryCount: 0,
-    triggeredBy: "Finance Queue",
+    triggeredBy: "Dispatch Queue",
     payload: {
-      VoucherType: "Receipt",
-      Ledger: "KIMS Health Care Pvt Ltd",
-      Bank: "Cash in Hand Account",
-      Amount: 50000,
+      VoucherType: "Material Out",
+      PartyName: "KIMS Health Care Pvt Ltd",
+      Item: "Hip Prosthesis Stem",
+      Quantity: 2,
     },
   },
   {

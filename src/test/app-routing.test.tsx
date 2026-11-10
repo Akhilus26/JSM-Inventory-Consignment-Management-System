@@ -38,7 +38,6 @@ describe("App routing", () => {
     "/hospitals/usage",
     "/hospitals/billing",
     "/approvals",
-    "/cash-collection",
     "/tally",
     "/tally/pending",
     "/tally/successful",

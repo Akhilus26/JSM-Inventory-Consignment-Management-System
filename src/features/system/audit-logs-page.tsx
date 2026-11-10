@@ -163,7 +163,7 @@ export function AuditLogsPage() {
             <option value="Approvals">Approvals</option>
             <option value="Inventory">Inventory</option>
             <option value="Access Control">Access Control</option>
-            <option value="Cash Collection">Cash Collection</option>
+            <option value="Stock Transfers">Stock Transfers</option>
             <option value="TallyPrime">TallyPrime</option>
           </select>
         </div>

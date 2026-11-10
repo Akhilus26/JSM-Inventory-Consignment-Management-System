@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthenticatedApprovalsRouteImport } from './routes/_authenticated/approvals'
 import { Route as AuthenticatedBatchesRouteImport } from './routes/_authenticated/batches'
-import { Route as AuthenticatedCashCollectionRouteImport } from './routes/_authenticated/cash-collection'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDoctorsRouteImport } from './routes/_authenticated/doctors'
 import { Route as AuthenticatedGodownsRouteImport } from './routes/_authenticated/godowns'
@@ -71,12 +70,6 @@ const AuthenticatedBatchesRoute = AuthenticatedBatchesRouteImport.update({
   path: '/batches',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedCashCollectionRoute =
-  AuthenticatedCashCollectionRouteImport.update({
-    id: '/cash-collection',
-    path: '/cash-collection',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -291,7 +284,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/approvals': typeof AuthenticatedApprovalsRoute
   '/batches': typeof AuthenticatedBatchesRoute
-  '/cash-collection': typeof AuthenticatedCashCollectionRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/doctors': typeof AuthenticatedDoctorsRoute
   '/godowns': typeof AuthenticatedGodownsRoute
@@ -334,7 +326,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/approvals': typeof AuthenticatedApprovalsRoute
   '/batches': typeof AuthenticatedBatchesRoute
-  '/cash-collection': typeof AuthenticatedCashCollectionRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/doctors': typeof AuthenticatedDoctorsRoute
   '/godowns': typeof AuthenticatedGodownsRoute
@@ -377,7 +368,6 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/_authenticated/approvals': typeof AuthenticatedApprovalsRoute
   '/_authenticated/batches': typeof AuthenticatedBatchesRoute
-  '/_authenticated/cash-collection': typeof AuthenticatedCashCollectionRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/doctors': typeof AuthenticatedDoctorsRoute
   '/_authenticated/godowns': typeof AuthenticatedGodownsRoute
@@ -422,7 +412,6 @@ export interface FileRouteTypes {
     | '/'
     | '/approvals'
     | '/batches'
-    | '/cash-collection'
     | '/dashboard'
     | '/doctors'
     | '/godowns'
@@ -465,7 +454,6 @@ export interface FileRouteTypes {
     | '/'
     | '/approvals'
     | '/batches'
-    | '/cash-collection'
     | '/dashboard'
     | '/doctors'
     | '/godowns'
@@ -507,7 +495,6 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/_authenticated/approvals'
     | '/_authenticated/batches'
-    | '/_authenticated/cash-collection'
     | '/_authenticated/dashboard'
     | '/_authenticated/doctors'
     | '/_authenticated/godowns'
@@ -580,13 +567,6 @@ declare module '@tanstack/react-router' {
       path: '/batches'
       fullPath: '/batches'
       preLoaderRoute: typeof AuthenticatedBatchesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/cash-collection': {
-      id: '/_authenticated/cash-collection'
-      path: '/cash-collection'
-      fullPath: '/cash-collection'
-      preLoaderRoute: typeof AuthenticatedCashCollectionRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard': {
@@ -957,7 +937,6 @@ const AuthenticatedTallyRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedApprovalsRoute: typeof AuthenticatedApprovalsRoute
   AuthenticatedBatchesRoute: typeof AuthenticatedBatchesRoute
-  AuthenticatedCashCollectionRoute: typeof AuthenticatedCashCollectionRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDoctorsRoute: typeof AuthenticatedDoctorsRoute
   AuthenticatedGodownsRoute: typeof AuthenticatedGodownsRoute
@@ -975,7 +954,6 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedApprovalsRoute: AuthenticatedApprovalsRoute,
   AuthenticatedBatchesRoute: AuthenticatedBatchesRoute,
-  AuthenticatedCashCollectionRoute: AuthenticatedCashCollectionRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDoctorsRoute: AuthenticatedDoctorsRoute,
   AuthenticatedGodownsRoute: AuthenticatedGodownsRoute,

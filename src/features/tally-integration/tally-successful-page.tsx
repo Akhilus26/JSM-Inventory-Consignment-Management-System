@@ -98,7 +98,6 @@ export function TallySuccessfulPage() {
             <option value="txn-delivery">Delivery Notes</option>
             <option value="txn-receipt">Purchase Receipts</option>
             <option value="txn-return">Return Vouchers</option>
-            <option value="txn-cash-receipt">Cash Receipts</option>
           </select>
 
           <select
