@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -32,6 +33,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getDashboard } from "@/api/dashboard.api";
+import { getStockLocations } from "@/api/organisation.api";
+import { getStockOverview } from "@/api/inventory.api";
 import { hasPermission } from "@/lib/auth-store";
 import type { StockMovement } from "@/types";
 
@@ -86,6 +89,33 @@ const deliveryStatusMeta: Record<string, string> = {
 
 function DashboardPage() {
   const { data, isPending } = useQuery({ queryKey: ["dashboard"], queryFn: getDashboard });
+  const { data: stockLocations } = useQuery({
+    queryKey: ["stock-locations"],
+    queryFn: () => getStockLocations(),
+  });
+  const { data: stockOverview } = useQuery({
+    queryKey: ["stock-overview"],
+    queryFn: () => getStockOverview(),
+  });
+
+  const activeKeralaGodowns = useMemo(() => {
+    const locs = (stockLocations ?? []).filter(
+      (loc) => loc.active && (loc.type === "central-warehouse" || loc.type === "branch-godown"),
+    );
+    const stock = stockOverview ?? [];
+    return locs.map((loc) => {
+      const units = stock
+        .filter((s) => s.locationId === loc.id || s.godown.toLowerCase() === loc.name.toLowerCase())
+        .reduce((sum, item) => sum + item.quantity, 0);
+      return {
+        id: loc.id,
+        code: loc.code,
+        name: loc.name,
+        branch: loc.branchName ?? loc.address ?? "Kerala Depot",
+        units,
+      };
+    });
+  }, [stockLocations, stockOverview]);
 
   const visibleSummary =
     data?.summary.filter((card) => {
@@ -263,45 +293,22 @@ function DashboardPage() {
         </CardHeader>
         <CardContent className="pt-0">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-border p-3.5 bg-card">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-primary">WH-TVM-01</span>
-                <Badge variant="outline" className="text-[10px] border-success/30 text-success">Active</Badge>
+            {activeKeralaGodowns.map((godown) => (
+              <div key={godown.id} className="rounded-xl border border-border p-3.5 bg-card">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-primary">{godown.code}</span>
+                  <Badge variant="outline" className="text-[10px] border-success/30 text-success">
+                    Active
+                  </Badge>
+                </div>
+                <p className="mt-1 font-semibold text-foreground text-sm">{godown.name}</p>
+                <p className="text-xs text-muted-foreground truncate">{godown.branch}</p>
+                <p className="mt-2 text-xl font-extrabold text-foreground">
+                  {godown.units.toLocaleString("en-IN")}{" "}
+                  <span className="text-xs font-normal text-muted-foreground">units</span>
+                </p>
               </div>
-              <p className="mt-1 font-semibold text-foreground text-sm">Trivandrum Central</p>
-              <p className="text-xs text-muted-foreground">Primary logistics &amp; implant depot</p>
-              <p className="mt-2 text-xl font-extrabold text-foreground">1,840 <span className="text-xs font-normal text-muted-foreground">units</span></p>
-            </div>
-
-            <div className="rounded-xl border border-border p-3.5 bg-card">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-primary">WH-TVM-02</span>
-                <Badge variant="outline" className="text-[10px] border-success/30 text-success">Active</Badge>
-              </div>
-              <p className="mt-1 font-semibold text-foreground text-sm">Trivandrum Surgical Transit</p>
-              <p className="text-xs text-muted-foreground">Rapid intraoperative dispatch hub</p>
-              <p className="mt-2 text-xl font-extrabold text-foreground">420 <span className="text-xs font-normal text-muted-foreground">units</span></p>
-            </div>
-
-            <div className="rounded-xl border border-border p-3.5 bg-card">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-primary">WH-EKM-01</span>
-                <Badge variant="outline" className="text-[10px] border-success/30 text-success">Active</Badge>
-              </div>
-              <p className="mt-1 font-semibold text-foreground text-sm">Ernakulam Hub Godown</p>
-              <p className="text-xs text-muted-foreground">Central Kerala hospitals &amp; AIMS</p>
-              <p className="mt-2 text-xl font-extrabold text-foreground">890 <span className="text-xs font-normal text-muted-foreground">units</span></p>
-            </div>
-
-            <div className="rounded-xl border border-border p-3.5 bg-card">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-primary">WH-CLT-01</span>
-                <Badge variant="outline" className="text-[10px] border-success/30 text-success">Active</Badge>
-              </div>
-              <p className="mt-1 font-semibold text-foreground text-sm">Calicut Depot Godown</p>
-              <p className="text-xs text-muted-foreground">North Kerala hospitals &amp; BMH</p>
-              <p className="mt-2 text-xl font-extrabold text-foreground">422 <span className="text-xs font-normal text-muted-foreground">units</span></p>
-            </div>
+            ))}
           </div>
         </CardContent>
       </Card>

@@ -17,6 +17,7 @@ import { getUsers, createUser, setUserActive, updateUser } from "@/api/users.api
 import type { ManagedUser } from "@/api/mock/access";
 import { getRoles } from "@/api/roles.api";
 import { productCategoryEntities } from "@/api/mock/access";
+import { getCompanies, getStockLocations } from "@/api/organisation.api";
 import { mockCompanies, mockBranches, mockStockLocations } from "@/api/mock/organisation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -81,6 +82,10 @@ export function UsersPage() {
 
   const usersQuery = useQuery({ queryKey: ["managed-users"], queryFn: getUsers });
   const rolesQuery = useQuery({ queryKey: ["access-roles"], queryFn: getRoles });
+  const companiesQuery = useQuery({ queryKey: ["companies"], queryFn: getCompanies });
+  const locationsQuery = useQuery({ queryKey: ["stock-locations"], queryFn: getStockLocations });
+  const companyList = companiesQuery.data ?? mockCompanies;
+  const stockLocationList = locationsQuery.data ?? mockStockLocations;
 
   const form = useForm<UserFormValues>({
     resolver: zodResolver(userSchema),
@@ -356,10 +361,10 @@ export function UsersPage() {
               <TableBody>
                 {filteredUsers.map((user) => {
                   const userCompanies = (user.companyIds ?? []).map((id) =>
-                    mockCompanies.find((c) => c.id === id),
+                    companyList.find((c) => c.id === id),
                   );
                   const userGodowns = (user.assignedGodownIds ?? []).map((id) =>
-                    mockStockLocations.find((l) => l.id === id),
+                    stockLocationList.find((l) => l.id === id),
                   );
 
                   return (
@@ -664,7 +669,7 @@ export function UsersPage() {
                 Assigned Kerala Godowns
               </Label>
               <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
-                {mockStockLocations
+                {stockLocationList
                   .filter((l) => l.active && l.type !== "hospital-consignment")
                   .map((loc) => (
                     <label

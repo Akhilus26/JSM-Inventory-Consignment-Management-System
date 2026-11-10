@@ -199,6 +199,21 @@ export const mockStockItems: (StockItem & {
     status: "available",
     unit: "PCS",
   },
+  {
+    id: "stk-009",
+    productId: "prod-001",
+    productCode: "HIP-STM-04",
+    productName: "Hip Prosthesis Stem (Size 4)",
+    batchNumber: "LOT-2025-1049",
+    godown: "Trivandrum Surgical Transit Godown",
+    locationId: "loc-tvm-transit",
+    companyId: "comp-jsm",
+    companyName: "Jai Sai Maruthi Surgicals",
+    quantity: 15,
+    expiryDate: "2028-06-30",
+    status: "available",
+    unit: "PCS",
+  },
 ];
 
 export const mockReceipts: StockReceipt[] = [
