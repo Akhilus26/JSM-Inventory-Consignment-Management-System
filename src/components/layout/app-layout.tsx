@@ -1,33 +1,20 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Outlet } from "@tanstack/react-router";
+import { useEffect, type ReactNode } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useUIStore } from "@/shared/store/ui-store";
 import { AppSidebar } from "./app-sidebar";
 import { Topbar } from "./topbar";
 
-const COLLAPSE_KEY = "jsm.sidebar.collapsed";
-
 export function AppLayout() {
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const collapsed = useUIStore((s) => s.sidebarCollapsed);
+  const toggleCollapsed = useUIStore((s) => s.toggleSidebarCollapsed);
+  const mobileOpen = useUIStore((s) => s.mobileNavOpen);
+  const setMobileOpen = useUIStore((s) => s.setMobileNavOpen);
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    try {
-      setCollapsed(window.localStorage.getItem(COLLAPSE_KEY) === "1");
-    } catch {
-      // Storage unavailable — default expanded.
-    }
-  }, []);
-
-  const toggleCollapsed = () => {
-    setCollapsed((prev) => {
-      try {
-        window.localStorage.setItem(COLLAPSE_KEY, prev ? "0" : "1");
-      } catch {
-        // Ignore storage failures.
-      }
-      return !prev;
-    });
-  };
+    setMobileOpen(false);
+  }, [pathname, setMobileOpen]);
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -42,17 +29,17 @@ export function AppLayout() {
         <AppSidebar collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
       </aside>
 
-      {/* Mobile drawer */}
+      {/* Tablet / Mobile drawer */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="w-72 border-border p-0">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
-          <AppSidebar collapsed={false} />
+          <AppSidebar collapsed={false} onNavigate={() => setMobileOpen(false)} />
         </SheetContent>
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onOpenMobileNav={() => setMobileOpen(true)} />
-        <main className="flex-1">
+        <main className="flex-1 pb-8">
           <Outlet />
         </main>
       </div>

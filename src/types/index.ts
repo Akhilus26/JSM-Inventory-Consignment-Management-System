@@ -12,6 +12,8 @@ export interface AuthUser {
   email: string;
   /** Display handle from the roles system, e.g. "Super Admin". */
   roleName: string;
+  /** Normalized DCMS operational role if provided by backend. */
+  appRole?: "ADMIN" | "OPERATOR" | "DELIVERY_PERSONNEL" | undefined;
   /** Permission strings as "module:action", e.g. "products:view". "*" = full access. */
   permissions: string[];
   avatarUrl?: string | undefined;

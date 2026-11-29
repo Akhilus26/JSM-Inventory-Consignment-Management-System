@@ -27,7 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Link } from "@tanstack/react-router";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 export function TallyDashboardPage() {

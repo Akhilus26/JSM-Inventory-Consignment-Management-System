@@ -171,6 +171,28 @@ export const mockUsers: MockUser[] = [
     assignedProductCategories: ["Trauma", "TTK", "S&A (Disposables)"],
     assignedGodownIds: ["loc-01", "loc-02"],
   },
+  {
+    id: "u-007",
+    name: "Arjun Nair",
+    email: "delivery@jsm.local",
+    password: "Jsm@2026",
+    active: true,
+    roleName: "Delivery Personnel",
+    appRole: "DELIVERY_PERSONNEL",
+    permissions: [
+      "dashboard:view",
+      "products:view",
+      "batches:view",
+      "hospitals:view",
+      "hospital-transactions:view",
+      "hospital-transactions:edit",
+      "inventory:view",
+    ],
+    companyIds: ["comp-01", "comp-02"],
+    branchIds: ["br-01", "br-02"],
+    assignedProductCategories: ["Trauma", "TTK", "S&A (Disposables)"],
+    assignedGodownIds: ["loc-01", "loc-02"],
+  },
 ];
 
 export const demoCredentials = {

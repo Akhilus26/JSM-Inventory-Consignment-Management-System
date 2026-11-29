@@ -5,26 +5,52 @@ import type { LoginRequest, LoginResponse } from "@/types";
 /**
  * Authentication service.
  *
- * MOCK STAGE (backend not ready): credentials are checked against mock users
- * with an artificial delay. Flip USE_MOCK_API to false once the FastAPI auth
- * endpoint is available — the exported function signatures stay identical.
+ * Set VITE_USE_MOCK_API=false once the FastAPI auth endpoint is live.
  */
+const USE_MOCK_API = import.meta.env["VITE_USE_MOCK_API"] !== "false";
 
-const USE_MOCK_API = true;
-
-export async function login(request: LoginRequest): Promise<LoginResponse> {
+export async function login(request: LoginRequest): Promise<
+  LoginResponse & { refreshToken?: string | undefined; expiresAt?: number | undefined }
+> {
   if (USE_MOCK_API) {
-    await new Promise((resolve) => setTimeout(resolve, 700));
+    await new Promise((resolve) => setTimeout(resolve, 450));
     const match = mockUsers.find(
       (u) => u.active && u.email.toLowerCase() === request.email.trim().toLowerCase(),
     );
     if (!match || match.password !== request.password) {
-      throw new ApiError("Invalid email or password.", 401);
+      throw new ApiError("Invalid email/username or password.", 401);
     }
-    return { token: `mock-token-${match.id}`, user: toAuthUser(match) };
+    return {
+      token: `mock-token-${match.id}`,
+      refreshToken: `mock-refresh-${match.id}`,
+      expiresAt: Date.now() + 8 * 60 * 60 * 1000,
+      user: toAuthUser(match),
+    };
   }
 
-  const { data } = await apiClient.post<LoginResponse>("/auth/login", request);
+  const { data } = await apiClient.post<
+    LoginResponse & { refreshToken?: string | undefined; expiresAt?: number | undefined }
+  >("/auth/login", request);
+  return data;
+}
+
+export async function refreshAuthToken(refreshToken: string): Promise<{
+  token: string;
+  refreshToken?: string | undefined;
+  expiresAt?: number | undefined;
+}> {
+  if (USE_MOCK_API) {
+    return {
+      token: `mock-token-refreshed-${Date.now().toString(36)}`,
+      refreshToken,
+      expiresAt: Date.now() + 8 * 60 * 60 * 1000,
+    };
+  }
+  const { data } = await apiClient.post<{
+    token: string;
+    refreshToken?: string | undefined;
+    expiresAt?: number | undefined;
+  }>("/auth/refresh", { refreshToken });
   return data;
 }
 

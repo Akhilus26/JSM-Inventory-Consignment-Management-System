@@ -1,8 +1,19 @@
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, ChevronRight, LogOut, Menu, Moon, Search, Sun, UserRound } from "lucide-react";
+import {
+  Bell,
+  ChevronRight,
+  FilePlus2,
+  LogOut,
+  Menu,
+  Moon,
+  RefreshCw,
+  Sun,
+  UserRound,
+  Wifi,
+  WifiOff,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,10 +24,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useTheme } from "@/lib/theme";
-import { getAuthUser, signOutSession, useAuthSession } from "@/lib/auth-store";
+import {
+  getAppRole,
+  getAuthUser,
+  hasPermission,
+  signOutSession,
+  useAuthSession,
+} from "@/infrastructure/auth/auth-store";
+import { useOfflineSyncStore } from "@/shared/store/offline-sync-store";
 import { logout } from "@/api/auth.api";
 import { getNotifications } from "@/api/dashboard.api";
-import { navItemByPath } from "./navigation";
+import { navItemByPath, navSections } from "./navigation";
 
 interface TopbarProps {
   onOpenMobileNav: () => void;
@@ -25,9 +43,16 @@ interface TopbarProps {
 export function Topbar({ onOpenMobileNav }: TopbarProps) {
   const { theme, toggleTheme } = useTheme();
   const user = useAuthSession()?.user ?? getAuthUser();
+  const appRole = getAppRole(user);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { pathname } = useLocation();
+
+  const isOnline = useOfflineSyncStore((s) => s.isOnline);
+  const isSyncing = useOfflineSyncStore((s) => s.isSyncing);
+  const pendingCount = useOfflineSyncStore(
+    (s) => s.queue.filter((q) => q.status === "queued" || q.status === "failed").length,
+  );
 
   const { data: notifications = [] } = useQuery({
     queryKey: ["notifications"],
@@ -36,21 +61,24 @@ export function Topbar({ onOpenMobileNav }: TopbarProps) {
   const unreadCount = notifications.filter((n) => n.unread).length;
 
   const crumbs = getBreadcrumbs(pathname);
+  const canCreateDC =
+    hasPermission("hospital-transactions", "create") &&
+    (appRole === "ADMIN" || appRole === "OPERATOR");
 
   const handleSignOut = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
     await logout();
-    signOutSession();
-    await navigate({ to: "/", replace: true });
+    signOutSession(false);
+    navigate("/", { replace: true });
   };
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card px-4 sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-3 sm:gap-3 sm:px-6">
       <button
         type="button"
         onClick={onOpenMobileNav}
-        className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:hidden"
+        className="flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:hidden"
         aria-label="Open navigation"
       >
         <Menu className="size-5" />
@@ -59,7 +87,7 @@ export function Topbar({ onOpenMobileNav }: TopbarProps) {
       {/* Breadcrumb */}
       <div className="flex min-w-0 items-center gap-1.5 text-sm">
         {crumbs.map((crumb, index) => (
-          <span key={crumb} className="flex min-w-0 items-center gap-1.5">
+          <span key={`${index}-${crumb}`} className="flex min-w-0 items-center gap-1.5">
             {index > 0 && (
               <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/60" aria-hidden />
             )}
@@ -67,7 +95,7 @@ export function Topbar({ onOpenMobileNav }: TopbarProps) {
               className={
                 index === crumbs.length - 1
                   ? "truncate font-semibold text-foreground"
-                  : "truncate text-muted-foreground"
+                  : "hidden truncate text-muted-foreground sm:inline"
               }
             >
               {crumb}
@@ -77,18 +105,46 @@ export function Topbar({ onOpenMobileNav }: TopbarProps) {
       </div>
 
       <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-        <div className="relative hidden md:block">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            type="search"
-            placeholder="Search products, hospitals…"
-            className="w-56 bg-background pl-9 lg:w-64"
-            aria-label="Search"
-          />
-        </div>
+        {/* Online / Offline & Sync Status */}
+        <Link
+          to="/operations/sync"
+          className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+            !isOnline
+              ? "border-destructive/40 bg-destructive/10 text-destructive"
+              : pendingCount > 0
+                ? "border-warning/40 bg-warning/10 text-warning"
+                : "border-success/30 bg-success/10 text-success"
+          }`}
+          title="Open Synchronization Center"
+        >
+          {isSyncing ? (
+            <RefreshCw className="size-3.5 animate-spin" aria-hidden />
+          ) : isOnline ? (
+            <Wifi className="size-3.5" aria-hidden />
+          ) : (
+            <WifiOff className="size-3.5" aria-hidden />
+          )}
+          <span className="hidden sm:inline">
+            {isSyncing
+              ? "Syncing…"
+              : !isOnline
+                ? "Offline"
+                : pendingCount > 0
+                  ? `${pendingCount} Queued`
+                  : "Online"}
+          </span>
+          {pendingCount > 0 && <span className="sm:hidden">{pendingCount}</span>}
+        </Link>
+
+        {/* Quick Create DC button for tablet/desktop */}
+        {canCreateDC && pathname !== "/challans/create" && (
+          <Button asChild size="sm" className="hidden h-9 gap-1.5 sm:inline-flex">
+            <Link to="/challans/create">
+              <FilePlus2 className="size-4" aria-hidden />
+              Create DC
+            </Link>
+          </Button>
+        )}
 
         {/* Notifications */}
         <Popover>
@@ -96,12 +152,12 @@ export function Topbar({ onOpenMobileNav }: TopbarProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="relative"
+              className="relative size-10"
               aria-label={`Notifications (${unreadCount} unread)`}
             >
               <Bell className="size-4.5" />
               {unreadCount > 0 && (
-                <span className="absolute right-1.5 top-1.5 flex size-2 rounded-full bg-brand-cyan" />
+                <span className="absolute right-2 top-2 flex size-2 rounded-full bg-brand-cyan" />
               )}
             </Button>
           </PopoverTrigger>
@@ -137,6 +193,7 @@ export function Topbar({ onOpenMobileNav }: TopbarProps) {
         <Button
           variant="ghost"
           size="icon"
+          className="size-10"
           onClick={toggleTheme}
           aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
         >
@@ -193,26 +250,28 @@ function getBreadcrumbs(pathname: string): string[] {
   const exact = navItemByPath.get(pathname);
   if (exact) {
     const sectionLabel = findSectionLabel(pathname);
-    return sectionLabel ? [sectionLabel, exact.label] : [exact.label];
+    return sectionLabel && sectionLabel !== exact.label
+      ? [sectionLabel, exact.label]
+      : [exact.label];
+  }
+  if (pathname.startsWith("/challans/") && pathname !== "/challans/create") {
+    return ["Delivery Challans", "DC Details"];
   }
   const segments = pathname.split("/").filter(Boolean);
   const accumulated = "/" + segments.join("/");
   const item = navItemByPath.get(accumulated);
   if (item) {
     const sectionLabel = findSectionLabel(accumulated);
-    return sectionLabel ? [sectionLabel, item.label] : [item.label];
+    return sectionLabel && sectionLabel !== item.label
+      ? [sectionLabel, item.label]
+      : [item.label];
   }
-  const prefix = "/" + (segments[0] ?? "");
-  const prefixItem = navItemByPath.get(prefix);
-  if (prefixItem) return [prefixItem.label];
   return segments.length > 0 ? [decodeURIComponent(segments.at(-1)!)] : ["Dashboard"];
 }
 
 function findSectionLabel(path: string): string | undefined {
-  for (const section of navSectionsForCrumbs) {
+  for (const section of navSections) {
     if (section.items.some((item) => item.to === path)) return section.label;
   }
   return undefined;
 }
-
-import { navSections as navSectionsForCrumbs } from "./navigation";
