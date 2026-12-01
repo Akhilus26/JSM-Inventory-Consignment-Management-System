@@ -15,7 +15,6 @@ export default defineConfig({
   preview: {
 
     host: true,
-    allowedHosts: ["https://jsm-inventory-consignment-management.onrender.com/"],
+    allowedHosts: ["jsm-inventory-consignment-management.onrender.com/"],
   },
-
 });
