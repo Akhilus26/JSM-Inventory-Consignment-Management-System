@@ -13,8 +13,7 @@ export default defineConfig({
     dedupe: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime"],
   },
   preview: {
-
     host: true,
-    allowedHosts: ["jsm-inventory-consignment-management.onrender.com/"],
+    allowedHosts: ["jsm-inventory-consignment-management.onrender.com", ".onrender.com"],
   },
 });
